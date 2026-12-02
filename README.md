@@ -201,7 +201,7 @@ imf_data("WEO", "GBR.NGDP_RPCH.A", start = 2015, end = 2024)
 | [`boe`](https://github.com/charlescoverdale/boe) | Bank of England data |
 | [`comtrade`](https://github.com/charlescoverdale/comtrade) | UN Comtrade international trade data |
 | [`debtkit`](https://github.com/charlescoverdale/debtkit) | Debt sustainability analysis |
-| [`nowcast`](https://github.com/charlescoverdale/nowcast) | Economic nowcasting (bridge, MIDAS, DFM) |
+| [`nowcast`](https://github.com/charlescoverdale/nowcast) | Economic nowcasting (bridge equations) |
 
 ## Issues
 
