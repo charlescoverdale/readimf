@@ -5,7 +5,7 @@
 
 ## What is the IMF?
 
-The International Monetary Fund is one of the two Bretton Woods institutions, founded in 1944 and based in Washington DC, with 190 member countries. Alongside its surveillance and lending work, it is one of the most important sources of internationally comparable macroeconomic and financial statistics. Its flagship datasets include the World Economic Outlook (WEO) forecasts, the Direction of Trade Statistics (bilateral goods trade), the Currency Composition of Official Foreign Exchange Reserves (COFER), Government Finance Statistics, Primary Commodity Prices, and consumer prices.
+The International Monetary Fund is one of the two Bretton Woods institutions, founded in 1944 and based in Washington DC, with 191 member countries. Alongside its surveillance and lending work, it is one of the most important sources of internationally comparable macroeconomic and financial statistics. Its flagship datasets include the World Economic Outlook (WEO) forecasts, the Direction of Trade Statistics (bilateral goods trade), the Currency Composition of Official Foreign Exchange Reserves (COFER), Government Finance Statistics, Primary Commodity Prices, and consumer prices.
 
 For decades much of this lived under International Financial Statistics (IFS), a single sprawling database of national accounts, prices, money, and external sector series. The IMF has now retired IFS and split its contents across many smaller thematic data flows.
 
@@ -17,9 +17,9 @@ Querying it directly means constructing dot-delimited dimension keys (opaque str
 
 ## How is readimf different from imfr?
 
-The existing [imfr](https://cran.r-project.org/package=imfr) package wraps the IMF's legacy JSON web service, the data source that powered most IMF-in-R workflows for years. That service is being retired as the Fund moves to the new portal, and when IFS was restructured the old series codes stopped resolving with no official crosswalk to their replacements. `readimf` is built for the new world instead:
+The [imfr](https://cran.r-project.org/package=imfr) package, archived from CRAN in 2022, wrapped the IMF's legacy JSON web service, the data source that powered most IMF-in-R workflows for years. The IMF has since switched that service off as it moved to the new portal, and when IFS was restructured the old series codes stopped resolving with no official crosswalk to their replacements. `readimf` is built for the new world instead:
 
-- **Targets the supported API.** It speaks to the current SDMX 3.0 REST endpoint at data.imf.org, not the deprecated legacy service.
+- **Targets the supported API.** It speaks to the current SDMX 3.0 REST endpoint at data.imf.org, not the retired legacy service.
 - **Bridges the IFS migration.** `imf_ifs()` accepts a retired IFS code and routes it to its new data flow and key, and `imf_ifs_map()` shows the full crosswalk. This is the gap nothing else fills.
 - **Named wrappers with sensible defaults.** `imf_cpi()`, `imf_dots()`, `imf_cofer()`, `imf_commodity()`, and `imf_gfs()` cover the popular databases without you ever building a key by hand.
 - **Historical WEO vintages.** `imf_weo(vintage = "2025-10")` fetches a past forecast release for forecast evaluation.
@@ -126,7 +126,7 @@ imf_cofer(currency = "USD", measure = "share", start = 2022)
 # WTI crude oil price, US dollars per barrel (a global series, no country needed)
 imf_commodity("POILWTI", measure = "usd", start = 2024)
 #> IMF data: IMF.RES/PCPS
-#> 33 rows, 1 economy, 2024-M01 to 2026-M09
+#> 34 rows, 1 economy, 2024-M01 to 2026-M10
 #>    country indicator data_transformation freq   period    value
 #> 1     G001   POILWTI                 USD    M 2024-M01 74.00304
 #> 2     G001   POILWTI                 USD    M 2024-M02 77.36381
