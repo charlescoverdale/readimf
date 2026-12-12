@@ -2,7 +2,8 @@ Package: readimf
 Title: Access International Monetary Fund Data via the 'SDMX' 3.0 API
 Version: 0.1.1
 Authors@R:
-    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Download macroeconomic and financial statistics from the
     International Monetary Fund data portal (<https://data.imf.org>), served
     through an 'SDMX' 3.0 REST API. Provides a tidy interface to the Fund's
