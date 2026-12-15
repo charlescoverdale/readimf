@@ -1,6 +1,6 @@
 # readimf: full API reference
 
-> Download macroeconomic and financial statistics from the International Monetary Fund data portal (), served through an 'SDMX' 3.
+> Download macroeconomic and financial statistics from the International Monetary Fund data portal, served through an 'SDMX' 3.0 REST API.
 
 - Version: 0.1.1
 - Install: `install.packages("readimf")`

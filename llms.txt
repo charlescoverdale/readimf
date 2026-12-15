@@ -1,0 +1,30 @@
+# readimf
+
+> Download macroeconomic and financial statistics from the International Monetary Fund data portal, served through an 'SDMX' 3.0 REST API. Install with `install.packages("readimf")`.
+
+Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/readimf/main/llms-full.txt
+
+Version: 0.1.1. License: MIT.
+
+## Functions
+
+- [`imf_codelist()`](https://charlescoverdale.github.io/readimf/reference/imf_codelist.html): Fetch an IMF codelist
+- [`imf_cofer()`](https://charlescoverdale.github.io/readimf/reference/imf_cofer.html): Currency composition of official foreign exchange reserves (COFER)
+- [`imf_commodity()`](https://charlescoverdale.github.io/readimf/reference/imf_commodity.html): Primary commodity prices
+- [`imf_countries()`](https://charlescoverdale.github.io/readimf/reference/imf_countries.html): IMF country codelist
+- [`imf_cpi()`](https://charlescoverdale.github.io/readimf/reference/imf_cpi.html): Consumer prices
+- [`imf_data()`](https://charlescoverdale.github.io/readimf/reference/imf_data.html): Fetch data from any IMF data flow
+- [`imf_dataflows()`](https://charlescoverdale.github.io/readimf/reference/imf_dataflows.html): List the IMF data flow catalogue
+- [`imf_dimensions()`](https://charlescoverdale.github.io/readimf/reference/imf_dimensions.html): Inspect the dimensions of a data flow
+- [`imf_dots()`](https://charlescoverdale.github.io/readimf/reference/imf_dots.html): Bilateral goods trade (Direction of Trade)
+- [`imf_gfs()`](https://charlescoverdale.github.io/readimf/reference/imf_gfs.html): Government finance statistics
+- [`imf_ifs()`](https://charlescoverdale.github.io/readimf/reference/imf_ifs.html): Fetch a legacy IFS series from its new home
+- [`imf_ifs_map()`](https://charlescoverdale.github.io/readimf/reference/imf_ifs_map.html): Show the IFS migration crosswalk
+- [`imf_search()`](https://charlescoverdale.github.io/readimf/reference/imf_search.html): Search the IMF data flow catalogue
+- [`imf_weo()`](https://charlescoverdale.github.io/readimf/reference/imf_weo.html): Download World Economic Outlook data
+
+## Documentation
+
+- [Full reference](https://charlescoverdale.github.io/readimf/reference/)
+- [GitHub](https://github.com/charlescoverdale/readimf)
+- [CRAN](https://CRAN.R-project.org/package=readimf)
