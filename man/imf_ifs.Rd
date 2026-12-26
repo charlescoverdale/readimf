@@ -7,38 +7,42 @@
 imf_ifs(indicator, country = NULL, freq = NULL, start = NULL, end = NULL)
 }
 \arguments{
-\item{indicator}{A legacy IFS indicator code, for example \code{"PCPI_IX"}
-(consumer price index) or \code{"ENDA_XDC_USD_RATE"} (exchange rate per USD).}
+\item{indicator}{An IFS code, for example \code{"PCPI_IX"} (consumer price index)
+or \code{"ENDA_XDC_USD_RATE"} (exchange rate per US dollar).}
 
 \item{country}{Character vector of ISO 3-letter country codes, for example
-\code{c("GBR", "USA")}. Required: the underlying data flows do not serve
-wildcard country queries without an API key.}
+\code{c("GBR", "USA")}, or \code{NULL} (the default) for every country.}
 
-\item{freq}{Frequency code (\code{"A"}, \code{"Q"} or \code{"M"}). Defaults to the series'
-usual frequency.}
+\item{freq}{Frequency: \code{"A"}, \code{"Q"} or \code{"M"} (the default).}
 
 \item{start, end}{Optional first and last year to keep.}
 }
 \value{
-An object of class \code{imf_tbl} (a data frame). The originating IFS code
-is retained in the \code{imf_ifs_code} attribute.
+An object of class \code{imf_tbl} (a data frame). Its \code{imf_ifs_code}
+attribute holds the IFS code.
 }
 \description{
 International Financial Statistics (IFS) was retired when the IMF moved to
-the 'SDMX' 3.0 portal. Its content was split across several thematic data
-flows (consumer prices, exchange rates, monetary statistics and others) with
-no official code crosswalk, which broke every workflow built on the old IFS
-series codes. \code{imf_ifs()} accepts a legacy IFS indicator code and routes the
-request to the correct new data flow and key.
+its new data portal. Its content was split across several data flows (consumer
+prices, exchange rates, monetary statistics and others), and the old series
+codes stopped working. \code{imf_ifs()} takes an old code and fetches the same
+series from where it is now.
+}
+\details{
+\code{\link[=imf_ifs_map]{imf_ifs_map()}} lists the codes it knows, where each series is now, and what
+has changed. Two things to watch:
+\itemize{
+\item Reserves are now in dollars. IFS had them in millions.
+\item Index levels have the base each country uses, given in the
+\code{reference_period} column. IFS put every country on 2010 = 100.
+}
 
-Use \code{\link[=imf_ifs_map]{imf_ifs_map()}} to see which legacy series are supported and where each
-one now lives. Country coverage in the new data flows varies, especially for
-interest rates; if a country returns nothing, try another.
+Not every country has every series, above all for interest rates.
 }
 \examples{
 \donttest{
 try({
-  # UK consumer price index, the series formerly known as IFS PCPI_IX
+  # UK consumer price index, once IFS series PCPI_IX
   imf_ifs("PCPI_IX", country = "GBR", start = 2015)
 })
 }

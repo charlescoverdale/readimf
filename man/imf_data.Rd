@@ -16,24 +16,36 @@ imf_data(
 \arguments{
 \item{dataflow}{Data flow id, for example \code{"WEO"} or \code{"CPI"}.}
 
-\item{key}{Either a ready-made key string (for example \code{"GBR.NGDP_RPCH.A"}),
-or a list of values per dimension in order (for example
-\code{list(c("GBR", "USA"), "NGDP_RPCH", "A")}), or \code{NULL} for all series. An
-empty element is a wildcard for that dimension.}
+\item{key}{Either a key (for example \code{"GBR.NGDP_RPCH.A"}), or a list with the
+values of each dimension in order (for example
+\code{list(c("GBR", "USA"), "NGDP_RPCH", "A")}). An empty element, or \code{NULL} in
+the list, means every value of that dimension. \code{NULL} in place of the key
+means every series, which is a large download for most data flows.}
 
-\item{agency}{Owning agency. If \code{NULL} it is looked up from the catalogue.}
+\item{agency}{The IMF department that owns the data flow. If \code{NULL} it is
+looked up.}
 
-\item{version}{Data flow version; \code{"+"} (the default) requests the latest.}
+\item{version}{Data flow version; \code{"+"} (the default) is the latest.}
 
 \item{start, end}{Optional first and last year to keep.}
 }
 \value{
-An object of class \code{imf_tbl} (a data frame).
+An object of class \code{imf_tbl}: a data frame with a column for each
+dimension, then \code{period} and \code{value}, and \code{reference_period} for index
+series. \code{period} is a whole number for annual data, and text such as
+\code{"2024-Q1"} or \code{"2024-M01"} otherwise.
 }
 \description{
-The general-purpose accessor behind the database-specific wrappers. Supply a
-data flow id and a key. Use \code{\link[=imf_dimensions]{imf_dimensions()}} to discover the dimension
-order and \code{\link[=imf_codelist]{imf_codelist()}} to discover valid codes.
+The general function behind the ones for particular databases. Give the id of
+a data flow and a key. \code{\link[=imf_dimensions]{imf_dimensions()}} shows the order of the dimensions in
+a key, and \code{\link[=imf_codelist]{imf_codelist()}} the codes.
+}
+\details{
+Codes in a key must be in the IMF's own case, which is nearly always capitals.
+
+Values are in single units (dollars or persons, not millions), whatever scale
+the IMF displays them in. A \code{reference_period} column is added for index
+series, because the base year differs between countries.
 }
 \examples{
 \donttest{

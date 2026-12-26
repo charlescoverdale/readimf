@@ -5,7 +5,7 @@
 \title{Consumer prices}
 \usage{
 imf_cpi(
-  country,
+  country = NULL,
   measure = c("index", "inflation"),
   freq = "M",
   start = NULL,
@@ -13,12 +13,13 @@ imf_cpi(
 )
 }
 \arguments{
-\item{country}{Character vector of ISO 3-letter country codes. Required.}
+\item{country}{Character vector of ISO 3-letter country codes, or \code{NULL} (the
+default) for every country.}
 
-\item{measure}{\code{"index"} (the all-items index) or \code{"inflation"} (year-on-year
-percent change).}
+\item{measure}{\code{"index"} (the all-items index) or \code{"inflation"} (percent
+change on a year earlier).}
 
-\item{freq}{Frequency code (\code{"M"}, \code{"Q"} or \code{"A"}).}
+\item{freq}{Frequency: \code{"M"}, \code{"Q"} or \code{"A"}.}
 
 \item{start, end}{Optional first and last year to keep.}
 }
@@ -26,7 +27,19 @@ percent change).}
 An object of class \code{imf_tbl} (a data frame).
 }
 \description{
-Consumer price index or year-on-year inflation, from the IMF \code{CPI} data flow.
+Consumer price index or year-on-year inflation, all items, from the IMF \code{CPI}
+data flow.
+}
+\details{
+For the United Kingdom the IMF uses CPIH, which includes owner occupiers'
+housing costs, not the headline CPI: 7.9\% in 2022 rather than 9.1\%.
+
+The index has a different base in each country: 2015 = 100 for the United
+Kingdom and 2010 = 100 for the United States, for example. The
+\code{reference_period} column gives it (\code{"2015A"} is the average of 2015, and
+\code{"1993M12"} is December 1993). Levels cannot be compared between countries,
+but inflation can. There is no US index for October 2025, when a government
+shutdown stopped the survey, and so no US average for 2025.
 }
 \examples{
 \donttest{

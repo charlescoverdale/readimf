@@ -1,0 +1,121 @@
+<!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = TRUE, warning = FALSE, error = FALSE)
+options(width = 90, cli.num_colors = 1L, cli.width = 90)
+library(readimf)
+```
+
+# readimf
+[![CRAN status](https://www.r-pkg.org/badges/version/readimf)](https://CRAN.R-project.org/package=readimf) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/readimf)](https://CRAN.R-project.org/package=readimf) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readimf)](https://CRAN.R-project.org/package=readimf) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
+**readimf** brings International Monetary Fund data into R as tidy data frames, from the IMF's current service at [data.imf.org](https://data.imf.org). It has functions for the World Economic Outlook, consumer prices, trade between countries, reserve currencies, commodity prices and government finance, and one for everything else. It also finds the new home of series from International Financial Statistics (IFS), which the IMF retired in 2025.
+
+```r
+install.packages("readimf")
+```
+
+You don't need an account or a key.
+
+## Quick start
+
+```{r}
+library(readimf)
+
+# GDP growth, with the IMF's forecasts
+imf_weo("NGDP_RPCH", country = c("GBR", "USA"), start = 2024, end = 2028)
+```
+
+Every function returns one row per country and period, sorted, with the source printed at the top. Leave `country` out to get every country.
+
+## Old IFS codes
+
+If your code asks for series such as `PCPI_IX` or `ENDA_XDC_USD_RATE`, it stopped working when the IMF split IFS into separate databases. `imf_ifs()` takes the old code and fetches the same series from where it is now.
+
+```{r}
+# Yen and pounds per dollar, average over the year
+imf_ifs("ENDA_XDC_USD_RATE", country = c("JPN", "GBR"), freq = "A", start = 2023, end = 2025)
+```
+
+`imf_ifs_map()` lists the codes it knows and what has changed:
+
+```{r}
+imf_ifs_map()[, c("ifs_code", "dataflow", "notes")]
+```
+
+Each was compared with the last IFS release for the UK, the US, Brazil and South Africa.
+
+## Main databases
+
+| Function | What it returns |
+|---|---|
+| `imf_weo()` | World Economic Outlook: history and forecasts, and recent past editions |
+| `imf_cpi()` | Consumer price index or inflation |
+| `imf_dots()` | Goods trade between two countries |
+| `imf_cofer()` | Currencies the world's reserves are held in |
+| `imf_commodity()` | Commodity prices and indices |
+| `imf_gfs()` | Government revenue or spending, by year |
+| `imf_ifs()`, `imf_ifs_map()` | Series from the retired IFS database |
+
+```{r}
+# Share of the world's reserves held in dollars and euros, percent
+imf_cofer(c("USD", "EUR"), start = 2026)
+
+# Brent crude, dollars a barrel
+imf_commodity("POILBRE", measure = "usd", freq = "A", start = 2021, end = 2025)
+```
+
+## Any other database
+
+The IMF has more than 200 databases ("data flows"). Find one, see what its key is made of, then ask for it:
+
+```{r}
+imf_search("^BOP ")
+imf_dimensions("BOP")
+
+# UK current account in dollars. NULL means any value.
+imf_data("BOP", list("GBR", NULL, "CAB", "USD", "A"), start = 2022)
+```
+
+`imf_codelist()` gives the codes for a dimension, and `imf_countries()` the country codes.
+
+## Things to know
+
+- **Units.** Values are in single units: dollars, not millions or billions.
+- **Index levels.** Each country's consumer price index has its own base year, in the `reference_period` column. Compare inflation between countries, not levels.
+- **UK inflation.** The IMF uses CPIH, not the headline CPI.
+- **Forecasts.** The World Economic Outlook mixes history and forecasts, and doesn't mark where one ends.
+- **Past editions.** The IMF's service keeps few of them. `imf_search("^WEO")` lists what it has.
+- **Missing countries.** You get a warning that names any country with no data, and an error if there is none at all.
+
+## Other packages
+
+[`imfapi`](https://CRAN.R-project.org/package=imfapi) and [`imf.data`](https://CRAN.R-project.org/package=imf.data) also use the IMF's current service, and give general access to any database. readimf adds functions for the main databases and the IFS codes. The older [`imfr`](https://CRAN.R-project.org/package=imfr) was built for the IMF's previous service and left CRAN in 2022.
+
+If you already have an IMF API key, put it in the `IMF_API_KEY` environment variable and readimf will send it. Everything on this page works without one.
+
+More in the guide: `vignette("readimf")`.
+
+## Related packages
+
+| Package | Description |
+|---|---|
+| [`readoecd`](https://github.com/charlescoverdale/readoecd) | OECD international data |
+| [`readecb`](https://github.com/charlescoverdale/readecb) | European Central Bank data |
+| [`fred`](https://github.com/charlescoverdale/fred) | US Federal Reserve (FRED) data |
+| [`boe`](https://github.com/charlescoverdale/boe) | Bank of England data |
+| [`comtrade`](https://github.com/charlescoverdale/comtrade) | UN Comtrade international trade data |
+| [`debtkit`](https://github.com/charlescoverdale/debtkit) | Debt sustainability analysis |
+| [`nowcast`](https://github.com/charlescoverdale/nowcast) | Economic nowcasting (bridge equations) |
+
+## Issues
+
+Please report bugs or requests at <https://github.com/charlescoverdale/readimf/issues>.
+
+## Attribution
+
+`readimf` is an independent, open-source project. It is not affiliated with, endorsed by, or certified by the International Monetary Fund.
+
+## Keywords
+
+International Monetary Fund, IMF, World Economic Outlook, WEO, SDMX, International Financial Statistics, IFS, COFER, Direction of Trade, government finance, commodity prices, consumer prices, macroeconomic data, international data, R package

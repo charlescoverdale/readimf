@@ -13,15 +13,15 @@ imf_commodity(
 )
 }
 \arguments{
-\item{indicator}{A PCPS commodity code, for example \code{"PALLFNF"} (all
-non-fuel commodities index), \code{"POILWTI"} (WTI crude), \code{"POILBRE"} (Brent
-crude) or \code{"POILAPSP"} (average crude).}
+\item{indicator}{A commodity code, or several, for example \code{"PALLFNF"} (index
+of all commodities), \code{"PNFUEL"} (all but fuel), \code{"POILWTI"} (WTI crude oil), \code{"POILBRE"} (Brent) or
+\code{"POILAPSP"} (average of three crudes). \code{NULL} returns all of them.}
 
-\item{measure}{\code{"index"} (2016 = 100), \code{"usd"} (US dollars, for price
-series), \code{"pch_year"} (year-on-year percent change) or \code{"pch"} (period
-percent change).}
+\item{measure}{\code{"index"} (2016 = 100), \code{"usd"} (US dollars, for the price of
+one commodity, in the unit it is traded in), \code{"pch_year"} (percent change on
+a year earlier) or \code{"pch"} (percent change on the previous period).}
 
-\item{freq}{Frequency code (\code{"M"}, \code{"Q"} or \code{"A"}).}
+\item{freq}{Frequency: \code{"M"}, \code{"Q"} or \code{"A"}.}
 
 \item{start, end}{Optional first and last year to keep.}
 }
@@ -30,13 +30,13 @@ An object of class \code{imf_tbl} (a data frame).
 }
 \description{
 Commodity price levels or indices, from the IMF \code{PCPS} data flow (Primary
-Commodity Price System). Prices are global, so no country is required.
+Commodity Price System). Prices are for the world market, so there is no
+country.
 }
 \examples{
 \donttest{
 try({
   imf_commodity("POILWTI", measure = "usd", start = 2015)
-  imf_commodity("PALLFNF", measure = "index")
 })
 }
 }

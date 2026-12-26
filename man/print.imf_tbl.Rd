@@ -7,7 +7,8 @@
 \method{print}{imf_tbl}(x, n = 10L, ...)
 }
 \arguments{
-\item{x}{An \code{imf_tbl}, as returned by \code{\link[=imf_weo]{imf_weo()}}.}
+\item{x}{An \code{imf_tbl}, as returned by \code{\link[=imf_data]{imf_data()}} and the functions for
+particular databases.}
 
 \item{n}{Number of rows to print.}
 

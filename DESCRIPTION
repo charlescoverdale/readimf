@@ -1,15 +1,16 @@
 Package: readimf
 Title: Access International Monetary Fund Data via the 'SDMX' 3.0 API
-Version: 0.1.1
+Version: 0.1.1.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Download macroeconomic and financial statistics from the
     International Monetary Fund data portal (<https://data.imf.org>), served
-    through an 'SDMX' 3.0 REST API. Provides a tidy interface to the Fund's
-    flagship databases, beginning with the World Economic Outlook, and reads
-    the compact 'SDMX-CSV' representation of each query for fast,
-    dependency-light parsing.
+    through an 'SDMX' 3.0 REST API. Has functions for the World Economic Outlook,
+    consumer prices, bilateral trade, the currency composition of reserves,
+    commodity prices and government finance, and a general one for any other
+    database. Series from International Financial Statistics, which the Fund
+    retired in 2025, can be fetched by their old codes.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
@@ -17,11 +18,10 @@ Depends:
     R (>= 4.1.0)
 Imports:
     cli,
-    httr2,
+    httr2 (>= 1.2.2),
     jsonlite,
     utils
 Suggests:
-    httptest2,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)

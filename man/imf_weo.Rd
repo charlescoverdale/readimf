@@ -15,25 +15,35 @@ imf_weo(
 \arguments{
 \item{indicator}{Character vector of WEO indicator codes, for example
 \code{"NGDP_RPCH"} (real GDP growth), \code{"NGDPD"} (GDP in US dollars) or
-\code{"PCPIPCH"} (inflation). \code{NULL} (the default) returns every indicator.}
+\code{"PCPIPCH"} (inflation). \code{NULL} (the default) returns every indicator.
+\code{imf_codelist("CL_WEO_INDICATOR", agency = "IMF.RES")} lists them.}
 
 \item{country}{Character vector of ISO 3-letter country codes, for example
-\code{c("GBR", "USA")}. \code{NULL} (the default) returns every economy.}
+\code{c("GBR", "USA")}. \code{NULL} (the default) returns every economy, along with
+groups such as the world (\code{G001}).}
 
 \item{start, end}{Optional first and last year to keep, for example \code{2000}
 and \code{2024}.}
 
-\item{vintage}{Either \code{"latest"} (the current WEO release, the default) or a
-tag of the form \code{"YYYY-MM"} such as \code{"2025-10"} to request a specific
-historical release for forecast evaluation.}
+\item{vintage}{\code{"latest"} (the default) for the current edition, or an earlier
+one as \code{"YYYY-MM"}, such as \code{"2025-10"}.}
 }
 \value{
 An object of class \code{imf_tbl} (a data frame) with columns \code{country},
-\code{indicator}, \code{freq}, \code{period} and \code{value}, carrying provenance attributes.
+\code{indicator}, \code{freq}, \code{period} and \code{value}.
 }
 \description{
-Fetch series from the IMF World Economic Outlook (WEO), the Fund's flagship
-forecast database. The WEO is openly available, so no API key is required.
+Fetch series from the IMF World Economic Outlook (WEO), its main forecast,
+published each April and October.
+}
+\details{
+Annual figures run from 1980 to several years ahead, so the later ones are
+forecasts. Values are in single units: GDP in dollars rather than the billions
+of the published tables, and population in persons rather than millions.
+
+The IMF's service keeps few past editions. In December 2026 it had October 2025
+and April 2026. \code{imf_search("^WEO")} lists them. Older ones are files on the
+IMF's website.
 }
 \examples{
 \donttest{

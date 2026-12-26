@@ -12,13 +12,15 @@ argument the whole crosswalk is returned.}
 }
 \value{
 A data frame with columns \code{ifs_code}, \code{description}, \code{agency},
-\code{dataflow}, \code{key_template} and \code{default_freq}.
+\code{dataflow}, \code{key_template}, \code{default_freq} and \code{notes}.
 }
 \description{
-Reveal which new data flow and key each supported legacy IFS indicator maps
-to. This is the documentation behind \code{\link[=imf_ifs]{imf_ifs()}} and a migration aid in its
-own right: it shows where a retired IFS series now lives without fetching any
-data.
+Where each old IFS series that \code{\link[=imf_ifs]{imf_ifs()}} knows is now, and what has changed.
+Nothing is downloaded.
+}
+\details{
+Each series was compared with the last IFS release, as archived by DBnomics,
+for the United Kingdom, the United States, Brazil and South Africa.
 }
 \examples{
 imf_ifs_map()

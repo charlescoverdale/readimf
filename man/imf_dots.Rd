@@ -6,7 +6,7 @@
 \usage{
 imf_dots(
   reporter,
-  partner,
+  partner = NULL,
   flow = c("exports", "imports"),
   freq = "M",
   start = NULL,
@@ -14,15 +14,16 @@ imf_dots(
 )
 }
 \arguments{
-\item{reporter}{ISO 3-letter code of the reporting economy. Only economies
-that report to the IMF appear here; many (including the UK) do not.}
+\item{reporter}{ISO 3-letter code of the reporting economy, or several.}
 
-\item{partner}{ISO 3-letter code of the partner (counterpart) economy.}
+\item{partner}{ISO 3-letter code of the partner economy, or several. \code{NULL}
+(the default) returns every partner, including groups of countries such as
+the world (\code{G001}), so do not add them up.}
 
-\item{flow}{\code{"exports"} (goods, FOB) or \code{"imports"} (goods, CIF), in US
-dollars.}
+\item{flow}{\code{"exports"} (goods, free on board) or \code{"imports"} (goods, with
+insurance and freight).}
 
-\item{freq}{Frequency code (\code{"M"}, \code{"Q"} or \code{"A"}).}
+\item{freq}{Frequency: \code{"M"}, \code{"Q"} or \code{"A"}.}
 
 \item{start, end}{Optional first and last year to keep.}
 }
@@ -32,6 +33,11 @@ An object of class \code{imf_tbl} (a data frame).
 \description{
 Goods exports or imports between a reporter and a partner economy, from the
 IMF \code{IMTS} data flow (the successor to Direction of Trade Statistics).
+}
+\details{
+Values are in US dollars, not millions. What one country reports as exports
+to another rarely equals what the other reports as imports from it, partly
+because imports include freight and insurance.
 }
 \examples{
 \donttest{

@@ -2,7 +2,7 @@
 
 > Download macroeconomic and financial statistics from the International Monetary Fund data portal, served through an 'SDMX' 3.0 REST API.
 
-- Version: 0.1.1
+- Version: 0.1.1.9000
 - Install: `install.packages("readimf")`
 - CRAN: https://CRAN.R-project.org/package=readimf
 - GitHub: https://github.com/charlescoverdale/readimf
@@ -48,7 +48,7 @@ try({
 
 **Currency composition of official foreign exchange reserves (COFER)**
 
-The share, or nominal value, of a reserve currency in allocated world foreign exchange reserves, from the IMF `COFER` data flow. COFER is published only for world and country-group aggregates, never individual economies.
+How much of the world's foreign exchange reserves is held in each currency, from the IMF `COFER` data flow. It covers the world and two country groups, never single countries.
 
 **Usage**
 
@@ -65,10 +65,10 @@ imf_cofer(
 
 **Arguments**
 
-- `currency`: Reserve currency code: `"USD"`, `"EUR"`, `"JPY"`, `"GBP"`, `"CNY"` (or `"T"` for the total of allocated reserves).
-- `measure`: `"share"` (percent of allocated reserves) or `"value"` (nominal US dollars).
-- `group`: Aggregate code; `"G001"` (the World) by default.
-- `freq`: Frequency code (`"Q"` or `"A"`).
+- `currency`: Currency code, or several: `"USD"`, `"EUR"`, `"JPY"`, `"GBP"`, `"CHF"`, `"CNY"` (from 2016), `"AUD"` or `"CAD"` (from 2012), `"OTHC"` for all other currencies, or `"T"` for the total.
+- `measure`: `"share"` (percent) or `"value"` (US dollars, not millions).
+- `group`: `"G001"` for the world (the default), `"G110"` for advanced economies or `"G200"` for emerging and developing economies. The two groups end in 1999.
+- `freq`: Frequency: `"Q"` (from 1999) or `"A"` (from 1995).
 - `start, end`: Optional first and last year to keep.
 
 **Returns**
@@ -79,8 +79,8 @@ An object of class `imf_tbl` (a data frame).
 
 ```r
 try({
-  # US dollar share of world allocated reserves
-  imf_cofer(currency = "USD", measure = "share")
+  # Shares of the dollar and the euro
+  imf_cofer(c("USD", "EUR"), measure = "share", start = 2015)
 })
 ```
 
@@ -90,7 +90,7 @@ try({
 
 **Primary commodity prices**
 
-Commodity price levels or indices, from the IMF `PCPS` data flow (Primary Commodity Price System). Prices are global, so no country is required.
+Commodity price levels or indices, from the IMF `PCPS` data flow (Primary Commodity Price System). Prices are for the world market, so there is no country.
 
 **Usage**
 
@@ -106,9 +106,9 @@ imf_commodity(
 
 **Arguments**
 
-- `indicator`: A PCPS commodity code, for example `"PALLFNF"` (all non-fuel commodities index), `"POILWTI"` (WTI crude), `"POILBRE"` (Brent crude) or `"POILAPSP"` (average crude).
-- `measure`: `"index"` (2016 = 100), `"usd"` (US dollars, for price series), `"pch_year"` (year-on-year percent change) or `"pch"` (period percent change).
-- `freq`: Frequency code (`"M"`, `"Q"` or `"A"`).
+- `indicator`: A commodity code, or several, for example `"PALLFNF"` (index of all commodities), `"PNFUEL"` (all but fuel), `"POILWTI"` (WTI crude oil), `"POILBRE"` (Brent) or `"POILAPSP"` (average of three crudes). `NULL` returns all of them.
+- `measure`: `"index"` (2016 = 100), `"usd"` (US dollars, for the price of one commodity, in the unit it is traded in), `"pch_year"` (percent change on a year earlier) or `"pch"` (percent change on the previous period).
+- `freq`: Frequency: `"M"`, `"Q"` or `"A"`.
 - `start, end`: Optional first and last year to keep.
 
 **Returns**
@@ -120,7 +120,6 @@ An object of class `imf_tbl` (a data frame).
 ```r
 try({
   imf_commodity("POILWTI", measure = "usd", start = 2015)
-  imf_commodity("PALLFNF", measure = "index")
 })
 ```
 
@@ -130,7 +129,7 @@ try({
 
 **IMF country codelist**
 
-Convenience wrapper returning the master country and area codelist (ISO 3-letter codes and names).
+The codes and names of every country and area in the IMF's data. Countries have their ISO 3-letter code. Groups such as the world (`G001`) and the euro area (`G163`) have codes that start with G.
 
 **Usage**
 
@@ -156,13 +155,13 @@ try({
 
 **Consumer prices**
 
-Consumer price index or year-on-year inflation, from the IMF `CPI` data flow.
+Consumer price index or year-on-year inflation, all items, from the IMF `CPI` data flow.
 
 **Usage**
 
 ```r
 imf_cpi(
-  country,
+  country = NULL,
   measure = c("index", "inflation"),
   freq = "M",
   start = NULL,
@@ -172,9 +171,9 @@ imf_cpi(
 
 **Arguments**
 
-- `country`: Character vector of ISO 3-letter country codes. Required.
-- `measure`: `"index"` (the all-items index) or `"inflation"` (year-on-year percent change).
-- `freq`: Frequency code (`"M"`, `"Q"` or `"A"`).
+- `country`: Character vector of ISO 3-letter country codes, or `NULL` (the default) for every country.
+- `measure`: `"index"` (the all-items index) or `"inflation"` (percent change on a year earlier).
+- `freq`: Frequency: `"M"`, `"Q"` or `"A"`.
 - `start, end`: Optional first and last year to keep.
 
 **Returns**
@@ -195,7 +194,7 @@ try({
 
 **Fetch data from any IMF data flow**
 
-The general-purpose accessor behind the database-specific wrappers. Supply a data flow id and a key. Use `imf_dimensions()` to discover the dimension order and `imf_codelist()` to discover valid codes.
+The general function behind the ones for particular databases. Give the id of a data flow and a key. `imf_dimensions()` shows the order of the dimensions in a key, and `imf_codelist()` the codes.
 
 **Usage**
 
@@ -213,14 +212,14 @@ imf_data(
 **Arguments**
 
 - `dataflow`: Data flow id, for example `"WEO"` or `"CPI"`.
-- `key`: Either a ready-made key string (for example `"GBR.NGDP_RPCH.A"`), or a list of values per dimension in order (for example `list(c("GBR", "USA"), "NGDP_RPCH", "A")`), or `NULL` for all series. An empty element is a wildcard for that dimension.
-- `agency`: Owning agency. If `NULL` it is looked up from the catalogue.
-- `version`: Data flow version; `"+"` (the default) requests the latest.
+- `key`: Either a key (for example `"GBR.NGDP_RPCH.A"`), or a list with the values of each dimension in order (for example `list(c("GBR", "USA"), "NGDP_RPCH", "A")`). An empty element, or `NULL` in the list, means every value of that dimension. `NULL` in place of the key means every series, which is a large download for most data flows.
+- `agency`: The IMF department that owns the data flow. If `NULL` it is looked up.
+- `version`: Data flow version; `"+"` (the default) is the latest.
 - `start, end`: Optional first and last year to keep.
 
 **Returns**
 
-An object of class `imf_tbl` (a data frame).
+An object of class `imf_tbl`: a data frame with a column for each dimension, then `period` and `value`, and `reference_period` for index series. `period` is a whole number for annual data, and text such as `"2024-Q1"` or `"2024-M01"` otherwise.
 
 **Example**
 
@@ -236,7 +235,7 @@ try({
 
 **List the IMF data flow catalogue**
 
-Return every dataset (data flow) published on the IMF 'SDMX' 3.0 portal: its id, descriptive name, owning agency and version. The catalogue is fetched once per session and memoised; pass `refresh = TRUE` to refetch. If the API cannot be reached, a snapshot bundled with the package is returned.
+Return every dataset (data flow) published on the IMF 'SDMX' 3.0 portal: its id, descriptive name, owning agency and version. The catalogue is downloaded once per session; pass `refresh = TRUE` to download it again. If the IMF cannot be reached, you get the copy that came with the package, with a warning, and the next call tries the IMF again.
 
 **Usage**
 
@@ -246,7 +245,7 @@ imf_dataflows(refresh = FALSE)
 
 **Arguments**
 
-- `refresh`: Logical. Refetch from the API instead of using the session-memoised catalogue.
+- `refresh`: Logical. If `TRUE`, download the catalogue again.
 
 **Returns**
 
@@ -305,7 +304,7 @@ Goods exports or imports between a reporter and a partner economy, from the IMF 
 ```r
 imf_dots(
   reporter,
-  partner,
+  partner = NULL,
   flow = c("exports", "imports"),
   freq = "M",
   start = NULL,
@@ -315,10 +314,10 @@ imf_dots(
 
 **Arguments**
 
-- `reporter`: ISO 3-letter code of the reporting economy. Only economies that report to the IMF appear here; many (including the UK) do not.
-- `partner`: ISO 3-letter code of the partner (counterpart) economy.
-- `flow`: `"exports"` (goods, FOB) or `"imports"` (goods, CIF), in US dollars.
-- `freq`: Frequency code (`"M"`, `"Q"` or `"A"`).
+- `reporter`: ISO 3-letter code of the reporting economy, or several.
+- `partner`: ISO 3-letter code of the partner economy, or several. `NULL` (the default) returns every partner, including groups of countries such as the world (`G001`), so do not add them up.
+- `flow`: `"exports"` (goods, free on board) or `"imports"` (goods, with insurance and freight).
+- `freq`: Frequency: `"M"`, `"Q"` or `"A"`.
 - `start, end`: Optional first and last year to keep.
 
 **Returns**
@@ -340,13 +339,13 @@ try({
 
 **Government finance statistics**
 
-General government revenue or expenditure, from the IMF `GFS_SOO` data flow (Government Finance Statistics, Statement of Operations).
+Government revenue or expenditure by year, from the IMF `GFS_SOO` data flow (Government Finance Statistics, Statement of Operations).
 
 **Usage**
 
 ```r
 imf_gfs(
-  country,
+  country = NULL,
   indicator = c("revenue", "expenditure"),
   measure = c("xdc", "pct_gdp"),
   sector = "S13",
@@ -358,11 +357,11 @@ imf_gfs(
 
 **Arguments**
 
-- `country`: Character vector of ISO 3-letter country codes. Required.
+- `country`: Character vector of ISO 3-letter country codes, or `NULL` (the default) for every country.
 - `indicator`: `"revenue"` or `"expenditure"`.
 - `measure`: `"xdc"` (domestic currency) or `"pct_gdp"` (percent of GDP).
-- `sector`: Institutional sector; `"S13"` (general government) by default, or `"S1311"` (central government).
-- `freq`: Frequency code (`"A"` or `"Q"`).
+- `sector`: Part of government: `"S13"` (general government, the default) or `"S1311"` (central government).
+- `freq`: Frequency. Only `"A"` (annual) is available.
 - `start, end`: Optional first and last year to keep.
 
 **Returns**
@@ -383,7 +382,7 @@ try({
 
 **Fetch a legacy IFS series from its new home**
 
-International Financial Statistics (IFS) was retired when the IMF moved to the 'SDMX' 3.0 portal. Its content was split across several thematic data flows (consumer prices, exchange rates, monetary statistics and others) with no official code crosswalk, which broke every workflow built on the old IFS series codes. `imf_ifs()` accepts a legacy IFS indicator code and routes the request to the correct new data flow and key. Use `imf_ifs_map()` to see which legacy series are supported and where each one now lives. Country coverage in the new data flows varies, especially for interest rates; if a country returns nothing, try another.
+International Financial Statistics (IFS) was retired when the IMF moved to its new data portal. Its content was split across several data flows (consumer prices, exchange rates, monetary statistics and others), and the old series codes stopped working. `imf_ifs()` takes an old code and fetches the same series from where it is now.
 
 **Usage**
 
@@ -393,20 +392,20 @@ imf_ifs(indicator, country = NULL, freq = NULL, start = NULL, end = NULL)
 
 **Arguments**
 
-- `indicator`: A legacy IFS indicator code, for example `"PCPI_IX"` (consumer price index) or `"ENDA_XDC_USD_RATE"` (exchange rate per USD).
-- `country`: Character vector of ISO 3-letter country codes, for example `c("GBR", "USA")`. Required: the underlying data flows do not serve wildcard country queries without an API key.
-- `freq`: Frequency code (`"A"`, `"Q"` or `"M"`). Defaults to the series' usual frequency.
+- `indicator`: An IFS code, for example `"PCPI_IX"` (consumer price index) or `"ENDA_XDC_USD_RATE"` (exchange rate per US dollar).
+- `country`: Character vector of ISO 3-letter country codes, for example `c("GBR", "USA")`, or `NULL` (the default) for every country.
+- `freq`: Frequency: `"A"`, `"Q"` or `"M"` (the default).
 - `start, end`: Optional first and last year to keep.
 
 **Returns**
 
-An object of class `imf_tbl` (a data frame). The originating IFS code is retained in the `imf_ifs_code` attribute.
+An object of class `imf_tbl` (a data frame). Its `imf_ifs_code` attribute holds the IFS code.
 
 **Example**
 
 ```r
 try({
-  # UK consumer price index, the series formerly known as IFS PCPI_IX
+  # UK consumer price index, once IFS series PCPI_IX
   imf_ifs("PCPI_IX", country = "GBR", start = 2015)
 })
 ```
@@ -417,7 +416,7 @@ try({
 
 **Show the IFS migration crosswalk**
 
-Reveal which new data flow and key each supported legacy IFS indicator maps to. This is the documentation behind `imf_ifs()` and a migration aid in its own right: it shows where a retired IFS series now lives without fetching any data.
+Where each old IFS series that `imf_ifs()` knows is now, and what has changed. Nothing is downloaded.
 
 **Usage**
 
@@ -431,7 +430,7 @@ imf_ifs_map(indicator = NULL)
 
 **Returns**
 
-A data frame with columns `ifs_code`, `description`, `agency`, `dataflow`, `key_template` and `default_freq`.
+A data frame with columns `ifs_code`, `description`, `agency`, `dataflow`, `key_template`, `default_freq` and `notes`.
 
 **Example**
 
@@ -456,7 +455,7 @@ imf_search(pattern)
 
 **Arguments**
 
-- `pattern`: Regular expression or plain text to match.
+- `pattern`: A regular expression, or plain text. Case does not matter.
 
 **Returns**
 
@@ -477,7 +476,7 @@ try({
 
 **Download World Economic Outlook data**
 
-Fetch series from the IMF World Economic Outlook (WEO), the Fund's flagship forecast database. The WEO is openly available, so no API key is required.
+Fetch series from the IMF World Economic Outlook (WEO), its main forecast, published each April and October.
 
 **Usage**
 
@@ -493,14 +492,14 @@ imf_weo(
 
 **Arguments**
 
-- `indicator`: Character vector of WEO indicator codes, for example `"NGDP_RPCH"` (real GDP growth), `"NGDPD"` (GDP in US dollars) or `"PCPIPCH"` (inflation). `NULL` (the default) returns every indicator.
-- `country`: Character vector of ISO 3-letter country codes, for example `c("GBR", "USA")`. `NULL` (the default) returns every economy.
+- `indicator`: Character vector of WEO indicator codes, for example `"NGDP_RPCH"` (real GDP growth), `"NGDPD"` (GDP in US dollars) or `"PCPIPCH"` (inflation). `NULL` (the default) returns every indicator. `imf_codelist("CL_WEO_INDICATOR", agency = "IMF.RES")` lists them.
+- `country`: Character vector of ISO 3-letter country codes, for example `c("GBR", "USA")`. `NULL` (the default) returns every economy, along with groups such as the world (`G001`).
 - `start, end`: Optional first and last year to keep, for example `2000` and `2024`.
-- `vintage`: Either `"latest"` (the current WEO release, the default) or a tag of the form `"YYYY-MM"` such as `"2025-10"` to request a specific historical release for forecast evaluation.
+- `vintage`: `"latest"` (the default) for the current edition, or an earlier one as `"YYYY-MM"`, such as `"2025-10"`.
 
 **Returns**
 
-An object of class `imf_tbl` (a data frame) with columns `country`, `indicator`, `freq`, `period` and `value`, carrying provenance attributes.
+An object of class `imf_tbl` (a data frame) with columns `country`, `indicator`, `freq`, `period` and `value`.
 
 **Example**
 

@@ -11,13 +11,16 @@
 
 #' Print an IMF data table
 #'
-#' @param x An `imf_tbl`, as returned by [imf_weo()].
+#' @param x An `imf_tbl`, as returned by [imf_data()] and the functions for
+#'   particular databases.
 #' @param n Number of rows to print.
 #' @param ... Unused, for S3 compatibility.
 #' @return `x`, invisibly.
 #' @export
 print.imf_tbl <- function(x, n = 10L, ...) {
-  title <- sprintf("IMF data: %s/%s", attr(x, "imf_agency"), attr(x, "imf_dataflow"))
+  # Subsetting a data frame drops these attributes.
+  from <- c(attr(x, "imf_agency"), attr(x, "imf_dataflow"))
+  title <- paste(c("IMF data", if (length(from)) paste(from, collapse = "/")), collapse = ": ")
   vint <- attr(x, "imf_vintage")
   if (!is.null(vint) && !identical(vint, "latest")) {
     title <- sprintf("%s (vintage %s)", title, vint)
@@ -27,7 +30,7 @@ print.imf_tbl <- function(x, n = 10L, ...) {
   bits <- sprintf("%d row%s", nrow(x), if (nrow(x) == 1L) "" else "s")
   if ("country" %in% names(x)) {
     ne <- length(unique(x$country))
-    bits <- paste0(bits, sprintf(", %d econom%s", ne, if (ne == 1L) "y" else "ies"))
+    bits <- paste0(bits, sprintf(", %d %s", ne, if (ne == 1L) "country or group" else "countries or groups"))
   }
   if ("period" %in% names(x) && nrow(x) > 0L) {
     rng <- range(x$period, na.rm = TRUE)

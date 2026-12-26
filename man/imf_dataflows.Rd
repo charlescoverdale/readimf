@@ -7,8 +7,7 @@
 imf_dataflows(refresh = FALSE)
 }
 \arguments{
-\item{refresh}{Logical. Refetch from the API instead of using the
-session-memoised catalogue.}
+\item{refresh}{Logical. If \code{TRUE}, download the catalogue again.}
 }
 \value{
 A data frame with columns \code{id}, \code{name}, \code{agency} and \code{version}.
@@ -16,8 +15,13 @@ A data frame with columns \code{id}, \code{name}, \code{agency} and \code{versio
 \description{
 Return every dataset (data flow) published on the IMF 'SDMX' 3.0 portal:
 its id, descriptive name, owning agency and version. The catalogue is
-fetched once per session and memoised; pass \code{refresh = TRUE} to refetch. If
-the API cannot be reached, a snapshot bundled with the package is returned.
+downloaded once per session; pass \code{refresh = TRUE} to download it again. If
+the IMF cannot be reached, you get the copy that came with the package, with a
+warning, and the next call tries the IMF again.
+}
+\details{
+Data flows whose id ends in \verb{_VINTAGE} are the data as they stood in an
+earlier month.
 }
 \examples{
 \donttest{

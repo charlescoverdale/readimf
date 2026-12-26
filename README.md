@@ -1,195 +1,169 @@
+<!-- README.md is made from README.Rmd by vignettes/precompute.R. Edit README.Rmd. -->
+
+
+
 # readimf
 [![CRAN status](https://www.r-pkg.org/badges/version/readimf)](https://CRAN.R-project.org/package=readimf) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/readimf)](https://CRAN.R-project.org/package=readimf) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readimf)](https://CRAN.R-project.org/package=readimf) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**readimf** provides clean, tidy access to International Monetary Fund data through the new IMF SDMX 3.0 REST API at [data.imf.org](https://data.imf.org), directly from R.
-
-## What is the IMF?
-
-The International Monetary Fund is one of the two Bretton Woods institutions, founded in 1944 and based in Washington DC, with 191 member countries. Alongside its surveillance and lending work, it is one of the most important sources of internationally comparable macroeconomic and financial statistics. Its flagship datasets include the World Economic Outlook (WEO) forecasts, the Direction of Trade Statistics (bilateral goods trade), the Currency Composition of Official Foreign Exchange Reserves (COFER), Government Finance Statistics, Primary Commodity Prices, and consumer prices.
-
-For decades much of this lived under International Financial Statistics (IFS), a single sprawling database of national accounts, prices, money, and external sector series. The IMF has now retired IFS and split its contents across many smaller thematic data flows.
-
-## The IMF data portal and SDMX 3.0 API
-
-The IMF has moved its data dissemination to a new portal at [data.imf.org](https://data.imf.org), built on the SDMX 3.0 REST standard. SDMX (Statistical Data and Metadata eXchange) is the ISO standard for statistical data used by the ECB, BIS, Eurostat, and the OECD, so the IMF now speaks the same protocol as its peers.
-
-Querying it directly means constructing dot-delimited dimension keys (opaque strings like `GBR.NGDP_RPCH.A` that encode country, indicator, and frequency) and parsing the response. `readimf` abstracts that away: it builds the keys for the common databases, reads the compact SDMX-CSV representation of each query, and returns a tidy data frame. It depends only on `cli`, `httr2`, `jsonlite`, and base R.
-
-## How is readimf different from imfr?
-
-The [imfr](https://cran.r-project.org/package=imfr) package, archived from CRAN in 2022, wrapped the IMF's legacy JSON web service, the data source that powered most IMF-in-R workflows for years. The IMF has since switched that service off as it moved to the new portal, and when IFS was restructured the old series codes stopped resolving with no official crosswalk to their replacements. `readimf` is built for the new world instead:
-
-- **Targets the supported API.** It speaks to the current SDMX 3.0 REST endpoint at data.imf.org, not the retired legacy service.
-- **Bridges the IFS migration.** `imf_ifs()` accepts a retired IFS code and routes it to its new data flow and key, and `imf_ifs_map()` shows the full crosswalk. This is the gap nothing else fills.
-- **Named wrappers with sensible defaults.** `imf_cpi()`, `imf_dots()`, `imf_cofer()`, `imf_commodity()`, and `imf_gfs()` cover the popular databases without you ever building a key by hand.
-- **Historical WEO vintages.** `imf_weo(vintage = "2025-10")` fetches a past forecast release for forecast evaluation.
-- **Lightweight and resilient.** A small dependency stack (`cli`, `httr2`, `jsonlite`), and a bundled catalogue snapshot that is returned automatically if the API is unreachable.
-- **Provenance built in.** Every result is an `imf_tbl` that prints with a one-line summary (agency, data flow, vintage, coverage) and carries the source URL and retrieval timestamp as attributes.
-
-## Installation
+**readimf** brings International Monetary Fund data into R as tidy data frames, from the IMF's current service at [data.imf.org](https://data.imf.org). It has functions for the World Economic Outlook, consumer prices, trade between countries, reserve currencies, commodity prices and government finance, and one for everything else. It also finds the new home of series from International Financial Statistics (IFS), which the IMF retired in 2025.
 
 ```r
 install.packages("readimf")
-
-# Or install the development version from GitHub
-# install.packages("devtools")
-devtools::install_github("charlescoverdale/readimf")
 ```
 
-## API keys
+You don't need an account or a key.
 
-The World Economic Outlook and several other databases are open and need no key. Some restricted data flows return nothing for wildcard queries unless you authenticate. To use a key, request one from the IMF data portal and store it in your `.Renviron` as `IMF_API_KEY`; `readimf` picks it up automatically.
+## Quick start
 
-```r
-# In ~/.Renviron (then restart R)
-IMF_API_KEY=your_key_here
-```
 
-## Finding data
-
-The IMF publishes hundreds of data flows. Three functions help you locate the one you need and work out how to query it.
-
-```r
+``` r
 library(readimf)
 
-imf_search("consumer price")     # search the catalogue by id or name
-imf_dataflows()                  # list every data flow (id, name, agency, version)
-imf_dimensions("WEO")            # the ordered dimensions needed to build a key
-imf_codelist("CL_COUNTRY")       # valid codes for a dimension
-```
-
-## Examples
-
-### World Economic Outlook
-
-The WEO is open, so this needs no API key.
-
-```r
-library(readimf)
-
-# Real GDP growth for the UK and US
-imf_weo("NGDP_RPCH", country = c("GBR", "USA"), start = 2021, end = 2024)
+# GDP growth, with the IMF's forecasts
+imf_weo("NGDP_RPCH", country = c("GBR", "USA"), start = 2024, end = 2028)
 #> IMF data: IMF.RES/WEO
-#> 8 rows, 2 economies, 2021 to 2024
-#>   country indicator freq period    value
-#> 1     GBR NGDP_RPCH    A   2021 8.517562
-#> 2     GBR NGDP_RPCH    A   2022 5.020942
-#> 3     GBR NGDP_RPCH    A   2023 0.443631
-#> 4     GBR NGDP_RPCH    A   2024 1.113908
-#> 5     USA NGDP_RPCH    A   2021 6.268333
-#> 6     USA NGDP_RPCH    A   2022 2.429602
-#> 7     USA NGDP_RPCH    A   2023 2.918628
-#> 8     USA NGDP_RPCH    A   2024 2.951816
-
-# A historical forecast vintage, for forecast evaluation
-imf_weo("NGDP_RPCH", country = "GBR", vintage = "2025-10")
+#> 10 rows, 2 countries or groups, 2024 to 2028
+#>    country indicator freq period    value
+#> 1      GBR NGDP_RPCH    A   2024 1.113908
+#> 2      GBR NGDP_RPCH    A   2025 1.213274
+#> 3      GBR NGDP_RPCH    A   2026 1.270191
+#> 4      GBR NGDP_RPCH    A   2027 1.222045
+#> 5      GBR NGDP_RPCH    A   2028 1.552202
+#> 6      USA NGDP_RPCH    A   2024 2.951816
+#> 7      USA NGDP_RPCH    A   2025 2.344098
+#> 8      USA NGDP_RPCH    A   2026 2.327686
+#> 9      USA NGDP_RPCH    A   2027 2.292985
+#> 10     USA NGDP_RPCH    A   2028 2.056286
 ```
 
-### The IFS migration: where did my series go?
+Every function returns one row per country and period, sorted, with the source printed at the top. Leave `country` out to get every country.
 
-When the IMF retired International Financial Statistics, series like the consumer price index `PCPI_IX` scattered across new data flows with no published crosswalk. `imf_ifs()` takes the old code and fetches from the new home; `imf_ifs_map()` shows the mapping without downloading anything.
+## Old IFS codes
 
-```r
-# See where each retired IFS series now lives
-# (the table also has description, agency and default_freq columns)
-imf_ifs_map()[, c("ifs_code", "dataflow", "key_template")]
-#>           ifs_code dataflow                          key_template
-#>            PCPI_IX      CPI            {country}.CPI._T.IX.{freq}
-#>            PCPIPCH      CPI {country}.CPI._T.YOY_PCH_PA_PT.{freq}
-#>  ENDA_XDC_USD_RATE       ER        {country}.XDC_USD.PA_RT.{freq}
-#>  ENDE_XDC_USD_RATE       ER       {country}.XDC_USD.EOP_RT.{freq}
-#>           FPOLM_PA   MFS_IR    {country}.MFS166_RT_PT_A_PT.{freq}
-#>            FIMM_PA   MFS_IR      {country}.MMRT_RT_PT_A_PT.{freq}
-#>            FIDR_PA   MFS_IR    {country}.MFS135_RT_PT_A_PT.{freq}
-#>            FILR_PA   MFS_IR    {country}.MFS162_RT_PT_A_PT.{freq}
-#>           RAFA_USD       IL       {country}.RXF11_REVS.USD.{freq}
-#>             AIP_IX       PI               {country}.IND.IX.{freq}
-#>             LUR_PT       LS                 {country}.U.PT.{freq}
+If your code asks for series such as `PCPI_IX` or `ENDA_XDC_USD_RATE`, it stopped working when the IMF split IFS into separate databases. `imf_ifs()` takes the old code and fetches the same series from where it is now.
+
+
+``` r
+# Yen and pounds per dollar, average over the year
+imf_ifs("ENDA_XDC_USD_RATE", country = c("JPN", "GBR"), freq = "A", start = 2023, end = 2025)
+#> IMF data: IMF.STA/ER
+#> 6 rows, 2 countries or groups, 2023 to 2025
+#>   country indicator type_of_transformation freq period       value
+#> 1     GBR   XDC_USD                  PA_RT    A   2023   0.8045389
+#> 2     GBR   XDC_USD                  PA_RT    A   2024   0.7824146
+#> 3     GBR   XDC_USD                  PA_RT    A   2025   0.7594740
+#> 4     JPN   XDC_USD                  PA_RT    A   2023 140.4911001
+#> 5     JPN   XDC_USD                  PA_RT    A   2024 151.3662913
+#> 6     JPN   XDC_USD                  PA_RT    A   2025 149.6579269
 ```
 
-### Named database wrappers
+`imf_ifs_map()` lists the codes it knows and what has changed:
 
-Common databases have named wrappers that set sensible defaults, so you never build a key by hand.
 
-```r
-# US dollar share of allocated world reserves (COFER, quarterly)
-imf_cofer(currency = "USD", measure = "share", start = 2022)
+``` r
+imf_ifs_map()[, c("ifs_code", "dataflow", "notes")]
+#>             ifs_code dataflow                                                   notes
+#> 1            PCPI_IX      CPI Each country has its own base year. IFS had 2010 = 100.
+#> 2    PCPI_PC_CP_A_PT      CPI                                                        
+#> 3            PCPIPCH      CPI               Same as PCPI_PC_CP_A_PT. Not an IFS code.
+#> 4  ENDA_XDC_USD_RATE       ER                                                        
+#> 5  ENDE_XDC_USD_RATE       ER                                                        
+#> 6           FPOLM_PA   MFS_IR                                                        
+#> 7            FIMM_PA   MFS_IR                                                        
+#> 8            FIDR_PA   MFS_IR                                                        
+#> 9            FILR_PA   MFS_IR                                                        
+#> 10          RAFA_USD       IL                           In dollars. IFS had millions.
+#> 11          RAXG_USD       IL                           In dollars. IFS had millions.
+#> 12            AIP_IX       PI               Usually 2010 = 100; see reference_period.
+#> 13            LUR_PT       LS             Some countries have quarters and no months.
+```
+
+Each was compared with the last IFS release for the UK, the US, Brazil and South Africa.
+
+## Main databases
+
+| Function | What it returns |
+|---|---|
+| `imf_weo()` | World Economic Outlook: history and forecasts, and recent past editions |
+| `imf_cpi()` | Consumer price index or inflation |
+| `imf_dots()` | Goods trade between two countries |
+| `imf_cofer()` | Currencies the world's reserves are held in |
+| `imf_commodity()` | Commodity prices and indices |
+| `imf_gfs()` | Government revenue or spending, by year |
+| `imf_ifs()`, `imf_ifs_map()` | Series from the retired IFS database |
+
+
+``` r
+# Share of the world's reserves held in dollars and euros, percent
+imf_cofer(c("USD", "EUR"), start = 2026)
 #> IMF data: IMF.STA/COFER
-#> 18 rows, 1 economy, 2022-Q1 to 2026-Q2
-#>    country indicator fxr_currency type_of_transformation freq  period    value
-#> 1     G001     AFXRA       CI_USD                SHRO_PT    Q 2022-Q1 59.41658
-#> 2     G001     AFXRA       CI_USD                SHRO_PT    Q 2022-Q2 59.99429
-#> 3     G001     AFXRA       CI_USD                SHRO_PT    Q 2022-Q3 60.43258
-#> 4     G001     AFXRA       CI_USD                SHRO_PT    Q 2022-Q4 58.95066
-#> ...
+#> 6 rows, 1 country or group, 2026-Q1 to 2026-Q3
+#>   country indicator fxr_currency type_of_transformation freq  period    value
+#> 1    G001     AFXRA       CI_EUR                SHRO_PT    Q 2026-Q1 20.04596
+#> 2    G001     AFXRA       CI_EUR                SHRO_PT    Q 2026-Q2 20.64773
+#> 3    G001     AFXRA       CI_EUR                SHRO_PT    Q 2026-Q3 20.60316
+#> 4    G001     AFXRA       CI_USD                SHRO_PT    Q 2026-Q1 57.24052
+#> 5    G001     AFXRA       CI_USD                SHRO_PT    Q 2026-Q2 56.81523
+#> 6    G001     AFXRA       CI_USD                SHRO_PT    Q 2026-Q3 56.33200
 
-# WTI crude oil price, US dollars per barrel (a global series, no country needed)
-imf_commodity("POILWTI", measure = "usd", start = 2024)
+# Brent crude, dollars a barrel
+imf_commodity("POILBRE", measure = "usd", freq = "A", start = 2021, end = 2025)
 #> IMF data: IMF.RES/PCPS
-#> 34 rows, 1 economy, 2024-M01 to 2026-M10
-#>    country indicator data_transformation freq   period    value
-#> 1     G001   POILWTI                 USD    M 2024-M01 74.00304
-#> 2     G001   POILWTI                 USD    M 2024-M02 77.36381
-#> 3     G001   POILWTI                 USD    M 2024-M03 81.40571
-#> ...
-
-imf_cpi("GBR", measure = "inflation")        # consumer price inflation
-imf_dots("USA", "GBR", flow = "exports")     # bilateral goods trade
-imf_gfs("GBR", indicator = "revenue")        # general government revenue
+#> 5 rows, 1 country or group, 2021 to 2025
+#>   country indicator data_transformation freq period    value
+#> 1    G001   POILBRE                 USD    A   2021 70.83150
+#> 2    G001   POILBRE                 USD    A   2022 98.99633
+#> 3    G001   POILBRE                 USD    A   2023 82.32124
+#> 4    G001   POILBRE                 USD    A   2024 79.91174
+#> 5    G001   POILBRE                 USD    A   2025 68.32491
 ```
 
-### Fetch any data flow by key
+## Any other database
 
-The wrappers cover the popular databases, but you can reach anything on the portal with `imf_data()`. Use `imf_dimensions()` to learn the key order and `imf_codelist()` to find valid codes.
+The IMF has more than 200 databases ("data flows"). Find one, see what its key is made of, then ask for it:
 
-```r
-imf_data("WEO", "GBR.NGDP_RPCH.A", start = 2015, end = 2024)
+
+``` r
+imf_search("^BOP ")
+#>    id                      name  agency version
+#> 1 BOP Balance of Payments (BOP) IMF.STA  21.0.0
+imf_dimensions("BOP")
+#>   position            dimension
+#> 1        0              COUNTRY
+#> 2        1 BOP_ACCOUNTING_ENTRY
+#> 3        2            INDICATOR
+#> 4        3                 UNIT
+#> 5        4            FREQUENCY
+
+# UK current account in dollars. NULL means any value.
+imf_data("BOP", list("GBR", NULL, "CAB", "USD", "A"), start = 2022)
+#> IMF data: IMF.STA/BOP
+#> 4 rows, 1 country or group, 2022 to 2025
+#>   country bop_accounting_entry indicator unit freq period         value
+#> 1     GBR              NETCD_T       CAB  USD    A   2022  -69315097972
+#> 2     GBR              NETCD_T       CAB  USD    A   2023  -87603486263
+#> 3     GBR              NETCD_T       CAB  USD    A   2024 -107657598012
+#> 4     GBR              NETCD_T       CAB  USD    A   2025 -121141614017
 ```
 
-## Vignette
+`imf_codelist()` gives the codes for a dimension, and `imf_countries()` the country codes.
 
-* `vignette("readimf")` - getting started: discovering data flows, building keys, the IFS crosswalk, and WEO vintages.
+## Things to know
 
-## Functions
+- **Units.** Values are in single units: dollars, not millions or billions.
+- **Index levels.** Each country's consumer price index has its own base year, in the `reference_period` column. Compare inflation between countries, not levels.
+- **UK inflation.** The IMF uses CPIH, not the headline CPI.
+- **Forecasts.** The World Economic Outlook mixes history and forecasts, and doesn't mark where one ends.
+- **Past editions.** The IMF's service keeps few of them. `imf_search("^WEO")` lists what it has.
+- **Missing countries.** You get a warning that names any country with no data, and an error if there is none at all.
 
-**World Economic Outlook**
+## Other packages
 
-| Function | Description |
-|---|---|
-| `imf_weo()` | WEO forecasts and history, including historical release vintages |
+[`imfapi`](https://CRAN.R-project.org/package=imfapi) and [`imf.data`](https://CRAN.R-project.org/package=imf.data) also use the IMF's current service, and give general access to any database. readimf adds functions for the main databases and the IFS codes. The older [`imfr`](https://CRAN.R-project.org/package=imfr) was built for the IMF's previous service and left CRAN in 2022.
 
-**Named databases**
+If you already have an IMF API key, put it in the `IMF_API_KEY` environment variable and readimf will send it. Everything on this page works without one.
 
-| Function | Description |
-|---|---|
-| `imf_cpi()` | Consumer prices: all-items index or year-on-year inflation |
-| `imf_dots()` | Bilateral goods trade (successor to Direction of Trade Statistics) |
-| `imf_cofer()` | Currency composition of official foreign exchange reserves |
-| `imf_commodity()` | Primary commodity prices (Primary Commodity Price System) |
-| `imf_gfs()` | Government finance: general government revenue or expenditure |
-
-**IFS migration**
-
-| Function | Description |
-|---|---|
-| `imf_ifs()` | Fetch a retired IFS series from its new data flow |
-| `imf_ifs_map()` | Show the IFS to SDMX 3.0 crosswalk |
-
-**Generic access**
-
-| Function | Description |
-|---|---|
-| `imf_data()` | Fetch any data flow by key or per-dimension value list |
-
-**Discovery and metadata**
-
-| Function | Description |
-|---|---|
-| `imf_dataflows()` | List the full data flow catalogue (memoised, with offline fallback) |
-| `imf_search()` | Search the catalogue by id or name |
-| `imf_dimensions()` | Inspect a data flow's ordered dimensions |
-| `imf_codelist()` | Fetch a codelist (the valid codes and labels for a dimension) |
-| `imf_countries()` | Master country and area codelist |
+More in the guide: `vignette("readimf")`.
 
 ## Related packages
 

@@ -6,7 +6,7 @@
 \alias{readimf-package}
 \title{readimf: Access International Monetary Fund Data via the 'SDMX' 3.0 API}
 \description{
-Download macroeconomic and financial statistics from the International Monetary Fund data portal (\url{https://data.imf.org}), served through an 'SDMX' 3.0 REST API. Provides a tidy interface to the Fund's flagship databases, beginning with the World Economic Outlook, and reads the compact 'SDMX-CSV' representation of each query for fast, dependency-light parsing.
+Download macroeconomic and financial statistics from the International Monetary Fund data portal (\url{https://data.imf.org}), served through an 'SDMX' 3.0 REST API. Has functions for the World Economic Outlook, consumer prices, bilateral trade, the currency composition of reserves, commodity prices and government finance, and a general one for any other database. Series from International Financial Statistics, which the Fund retired in 2025, can be fetched by their old codes.
 }
 \seealso{
 Useful links:
@@ -17,11 +17,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com}
+\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID})
 
 Authors:
 \itemize{
-  \item Charles Coverdale \email{charlesfcoverdale@gmail.com}
+  \item Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID})
 }
 
 }

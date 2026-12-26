@@ -1,25 +1,27 @@
-# Session-level memoisation for the (large, stable) data flow catalogue.
+# The catalogue of data flows, kept for the session.
 .imf_env <- new.env(parent = emptyenv())
 
 # Coerce a possibly-NULL JSON scalar to a length-1 character.
 .imf_chr <- function(v) if (is.null(v)) NA_character_ else as.character(v)[[1]]
 
-# Internal: GET a structure / metadata resource and parse the JSON body.
-.imf_get_json <- function(path) {
-  url <- paste0(.imf_base_url(), path)
-  req <- httr2::request(url)
-  req <- httr2::req_headers(req, Accept = "application/json")
-  req <- httr2::req_user_agent(req, .imf_user_agent())
-  req <- httr2::req_retry(req, max_tries = 4L)
-  req <- httr2::req_timeout(req, 60L)
-  resp <- httr2::req_perform(req)
-  jsonlite::fromJSON(httr2::resp_body_string(resp), simplifyVector = FALSE)
+# A structure or metadata resource, as a list.
+.imf_get_json <- function(path, what) {
+  txt <- .imf_get(paste0("structure/", path), "application/json", what)
+  if (is.null(txt)) {
+    cli::cli_abort("The IMF has no {what}.", class = "readimf_no_data", call = NULL)
+  }
+  tryCatch(jsonlite::fromJSON(txt, simplifyVector = FALSE)$data, error = function(e) {
+    cli::cli_abort(c(
+      "The IMF's reply to the request for {what} could not be read.",
+      i = "The service may be under maintenance. Try again later."
+    ), class = "readimf_http_error", call = NULL)
+  })
 }
 
 # --- Data flow catalogue ----------------------------------------------------
 
 .imf_parse_dataflows <- function(j) {
-  fl <- j$data$dataflows
+  fl <- j$dataflows
   data.frame(
     id      = vapply(fl, function(x) .imf_chr(x$id), character(1)),
     name    = vapply(fl, function(x) .imf_chr(x$name), character(1)),
@@ -29,17 +31,20 @@
   )
 }
 
-.imf_fetch_dataflows <- function() .imf_parse_dataflows(.imf_get_json("structure/dataflow"))
+.imf_fetch_dataflows <- function() .imf_parse_dataflows(.imf_get_json("dataflow", "list of data flows"))
 
 #' List the IMF data flow catalogue
 #'
 #' Return every dataset (data flow) published on the IMF 'SDMX' 3.0 portal:
 #' its id, descriptive name, owning agency and version. The catalogue is
-#' fetched once per session and memoised; pass `refresh = TRUE` to refetch. If
-#' the API cannot be reached, a snapshot bundled with the package is returned.
+#' downloaded once per session; pass `refresh = TRUE` to download it again. If
+#' the IMF cannot be reached, you get the copy that came with the package, with a
+#' warning, and the next call tries the IMF again.
 #'
-#' @param refresh Logical. Refetch from the API instead of using the
-#'   session-memoised catalogue.
+#' Data flows whose id ends in `_VINTAGE` are the data as they stood in an
+#' earlier month.
+#'
+#' @param refresh Logical. If `TRUE`, download the catalogue again.
 #' @return A data frame with columns `id`, `name`, `agency` and `version`.
 #' @examples
 #' \donttest{
@@ -51,15 +56,16 @@
 #' @export
 imf_dataflows <- function(refresh = FALSE) {
   if (!refresh && !is.null(.imf_env$dataflows)) return(.imf_env$dataflows)
-  out <- tryCatch(.imf_fetch_dataflows(), error = function(e) NULL)
-  if (is.null(out)) {
-    snap <- system.file("extdata", "dataflows.rds", package = "readimf")
-    if (nzchar(snap)) {
-      cli::cli_warn("Could not reach the IMF API; returning the bundled catalogue snapshot.")
-      out <- readRDS(snap)
-    } else {
-      cli::cli_abort("Could not reach the IMF API and no catalogue snapshot is bundled.")
-    }
+  out <- tryCatch(.imf_fetch_dataflows(), error = identity)
+  if (inherits(out, "error")) {
+    reason <- conditionMessage(out)
+    snapshot <- system.file("extdata", "dataflows.rds", package = "readimf")
+    if (!nzchar(snapshot)) stop(out)
+    cli::cli_warn(c(
+      "Using the list of data flows that came with the package, which may be out of date.",
+      x = "{reason}"
+    ))
+    return(readRDS(snapshot))  # not kept: the next call tries again
   }
   .imf_env$dataflows <- out
   out
@@ -69,7 +75,7 @@ imf_dataflows <- function(refresh = FALSE) {
 #'
 #' Case-insensitive search over data flow ids and names.
 #'
-#' @param pattern Regular expression or plain text to match.
+#' @param pattern A regular expression, or plain text. Case does not matter.
 #' @return A data frame: the matching rows of [imf_dataflows()].
 #' @examples
 #' \donttest{
@@ -80,6 +86,9 @@ imf_dataflows <- function(refresh = FALSE) {
 #' }
 #' @export
 imf_search <- function(pattern) {
+  if (!is.character(pattern) || length(pattern) != 1L || is.na(pattern)) {
+    cli::cli_abort("{.arg pattern} must be one string.")
+  }
   catalogue <- imf_dataflows()
   hits <- grepl(pattern, paste(catalogue$id, catalogue$name), ignore.case = TRUE)
   out <- catalogue[hits, , drop = FALSE]
@@ -90,7 +99,7 @@ imf_search <- function(pattern) {
 # --- Codelists --------------------------------------------------------------
 
 .imf_parse_codelist <- function(j) {
-  codes <- j$data$codelists[[1]]$codes
+  codes <- j$codelists[[1]]$codes
   data.frame(
     code  = vapply(codes, function(x) .imf_chr(x$id), character(1)),
     label = vapply(codes, function(x) .imf_chr(x$name), character(1)),
@@ -116,14 +125,15 @@ imf_search <- function(pattern) {
 #' }
 #' @export
 imf_codelist <- function(id, agency = "IMF", version = "+") {
-  path <- sprintf("structure/codelist/%s/%s/%s", agency, id, version)
-  .imf_parse_codelist(.imf_get_json(path))
+  path <- sprintf("codelist/%s/%s/%s", agency, id, version)
+  .imf_parse_codelist(.imf_get_json(path, paste0("codelist ", id, " from ", agency)))
 }
 
 #' IMF country codelist
 #'
-#' Convenience wrapper returning the master country and area codelist
-#' (ISO 3-letter codes and names).
+#' The codes and names of every country and area in the IMF's data. Countries have
+#' their ISO 3-letter code. Groups such as the world (`G001`) and the euro area
+#' (`G163`) have codes that start with G.
 #'
 #' @return A data frame with columns `code` and `label`.
 #' @examples
@@ -166,19 +176,9 @@ imf_countries <- function() imf_codelist("CL_COUNTRY", agency = "IMF")
 #' @export
 imf_dimensions <- function(dataflow, agency = NULL) {
   if (is.null(agency)) agency <- .imf_agency_for(dataflow)
-  j <- .imf_get_json(sprintf("structure/dataflow/%s/%s/+?references=datastructure",
-                             agency, dataflow))
-  ds <- tryCatch(j$data$dataStructures[[1]], error = function(e) NULL)
-  if (is.null(ds)) {
-    urn <- .imf_chr(j$data$dataflows[[1]]$structure)
-    m <- regmatches(urn, regexec("DataStructure=([^:]+):([^(]+)\\(([^)]+)\\)", urn))[[1]]
-    if (length(m) < 4L) {
-      cli::cli_abort("Could not resolve the data structure for {.val {dataflow}}.")
-    }
-    j <- .imf_get_json(sprintf("structure/datastructure/%s/%s/+", m[[2]], m[[3]]))
-    ds <- j$data$dataStructures[[1]]
-  }
-  dims <- ds$dataStructureComponents$dimensionList$dimensions
+  j <- .imf_get_json(sprintf("dataflow/%s/%s/+?references=datastructure", agency, dataflow),
+                     paste0("data flow ", dataflow, " from ", agency))
+  dims <- j$dataStructures[[1]]$dataStructureComponents$dimensionList$dimensions
   data.frame(
     position  = seq_along(dims) - 1L,
     dimension = vapply(dims, function(x) .imf_chr(x$id), character(1)),
@@ -188,23 +188,34 @@ imf_dimensions <- function(dataflow, agency = NULL) {
 
 # --- Generic data access ----------------------------------------------------
 
-.imf_year <- function(period) suppressWarnings(as.integer(substr(as.character(period), 1L, 4L)))
+.imf_year <- function(period) as.integer(substr(as.character(period), 1L, 4L))
 
 #' Fetch data from any IMF data flow
 #'
-#' The general-purpose accessor behind the database-specific wrappers. Supply a
-#' data flow id and a key. Use [imf_dimensions()] to discover the dimension
-#' order and [imf_codelist()] to discover valid codes.
+#' The general function behind the ones for particular databases. Give the id of
+#' a data flow and a key. [imf_dimensions()] shows the order of the dimensions in
+#' a key, and [imf_codelist()] the codes.
+#'
+#' Codes in a key must be in the IMF's own case, which is nearly always capitals.
+#'
+#' Values are in single units (dollars or persons, not millions), whatever scale
+#' the IMF displays them in. A `reference_period` column is added for index
+#' series, because the base year differs between countries.
 #'
 #' @param dataflow Data flow id, for example `"WEO"` or `"CPI"`.
-#' @param key Either a ready-made key string (for example `"GBR.NGDP_RPCH.A"`),
-#'   or a list of values per dimension in order (for example
-#'   `list(c("GBR", "USA"), "NGDP_RPCH", "A")`), or `NULL` for all series. An
-#'   empty element is a wildcard for that dimension.
-#' @param agency Owning agency. If `NULL` it is looked up from the catalogue.
-#' @param version Data flow version; `"+"` (the default) requests the latest.
+#' @param key Either a key (for example `"GBR.NGDP_RPCH.A"`), or a list with the
+#'   values of each dimension in order (for example
+#'   `list(c("GBR", "USA"), "NGDP_RPCH", "A")`). An empty element, or `NULL` in
+#'   the list, means every value of that dimension. `NULL` in place of the key
+#'   means every series, which is a large download for most data flows.
+#' @param agency The IMF department that owns the data flow. If `NULL` it is
+#'   looked up.
+#' @param version Data flow version; `"+"` (the default) is the latest.
 #' @param start,end Optional first and last year to keep.
-#' @return An object of class `imf_tbl` (a data frame).
+#' @return An object of class `imf_tbl`: a data frame with a column for each
+#'   dimension, then `period` and `value`, and `reference_period` for index
+#'   series. `period` is a whole number for annual data, and text such as
+#'   `"2024-Q1"` or `"2024-M01"` otherwise.
 #' @examples
 #' \donttest{
 #' try({
@@ -214,25 +225,38 @@ imf_dimensions <- function(dataflow, agency = NULL) {
 #' @export
 imf_data <- function(dataflow, key = NULL, agency = NULL, version = "+",
                      start = NULL, end = NULL) {
-  if (is.null(agency)) agency <- .imf_agency_for(dataflow)
-  k <- if (is.null(key)) {
+  years <- .imf_check_years(start, end)
+  key <- if (is.null(key)) {
     ""
-  } else if (is.character(key) && length(key) == 1L) {
+  } else if (is.list(key)) {
+    do.call(.imf_key, unname(key))
+  } else if (is.character(key) && length(key) == 1L && !is.na(key)) {
     key
   } else {
-    do.call(.imf_key, as.list(key))
+    cli::cli_abort(c("{.arg key} must be one string or a list.",
+                     i = "For example {.code list(c(\"GBR\", \"USA\"), \"NGDP_RPCH\", \"A\")}."))
   }
-  raw <- .imf_fetch(agency = agency, flow = dataflow, key = k,
-                    version = version, api_key = .imf_api_key())
-  out <- .imf_tidy(raw)
-  if ((!is.null(start) || !is.null(end)) && "period" %in% names(out)) {
-    yr <- .imf_year(out$period)
-    keep <- rep(TRUE, length(yr))
-    if (!is.null(start)) keep <- keep & (is.na(yr) | yr >= start)
-    if (!is.null(end))   keep <- keep & (is.na(yr) | yr <= end)
+  if (is.null(agency)) agency <- .imf_agency_for(dataflow)
+  .imf_series(agency, dataflow, key, version, years)
+}
+
+# Fetch, tidy, keep the years asked for and label the result.
+.imf_series <- function(agency, flow, key, version = "+", years = list(), what = NULL,
+                        hint = NULL, vintage = NULL) {
+  if (is.null(what)) what <- paste0("data flow ", flow, if (nzchar(key)) paste0(", key ", key))
+  out <- .imf_tidy(.imf_fetch(agency, flow, key, version, what, hint))
+  source <- attr(out, "imf_url")
+  attr(out, "imf_url") <- NULL
+  if (length(years) > 0L && "period" %in% names(out)) {
+    year <- .imf_year(out$period)
+    had <- range(year)
+    keep <- year >= max(years$start, -Inf) & year <= min(years$end, Inf)
+    if (!any(keep)) {
+      .imf_no_data(paste0(what, " in the years you asked for"),
+                   paste0("It has data from ", had[1L], " to ", had[2L], "."))
+    }
     out <- out[keep, , drop = FALSE]
     rownames(out) <- NULL
   }
-  .new_imf_tbl(out, dataflow = dataflow, agency = agency,
-               source = attr(raw, "imf_url"), vintage = NULL)
+  .new_imf_tbl(out, dataflow = flow, agency = agency, source = source, vintage = vintage)
 }

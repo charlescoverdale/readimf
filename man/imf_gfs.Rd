@@ -5,7 +5,7 @@
 \title{Government finance statistics}
 \usage{
 imf_gfs(
-  country,
+  country = NULL,
   indicator = c("revenue", "expenditure"),
   measure = c("xdc", "pct_gdp"),
   sector = "S13",
@@ -15,16 +15,17 @@ imf_gfs(
 )
 }
 \arguments{
-\item{country}{Character vector of ISO 3-letter country codes. Required.}
+\item{country}{Character vector of ISO 3-letter country codes, or \code{NULL} (the
+default) for every country.}
 
 \item{indicator}{\code{"revenue"} or \code{"expenditure"}.}
 
 \item{measure}{\code{"xdc"} (domestic currency) or \code{"pct_gdp"} (percent of GDP).}
 
-\item{sector}{Institutional sector; \code{"S13"} (general government) by default,
+\item{sector}{Part of government: \code{"S13"} (general government, the default)
 or \code{"S1311"} (central government).}
 
-\item{freq}{Frequency code (\code{"A"} or \code{"Q"}).}
+\item{freq}{Frequency. Only \code{"A"} (annual) is available.}
 
 \item{start, end}{Optional first and last year to keep.}
 }
@@ -32,8 +33,16 @@ or \code{"S1311"} (central government).}
 An object of class \code{imf_tbl} (a data frame).
 }
 \description{
-General government revenue or expenditure, from the IMF \code{GFS_SOO} data flow
+Government revenue or expenditure by year, from the IMF \code{GFS_SOO} data flow
 (Government Finance Statistics, Statement of Operations).
+}
+\details{
+Amounts are in units of domestic currency, not millions. The latest years can
+be missing where the IMF has no figure yet. The accounts follow the IMF's own
+manual, so they can differ from national figures and from the World Economic
+Outlook: UK borrowing in 2020 was 14.9\% of GDP here and 12.9\% there. Quarterly figures are in another
+data flow: \code{imf_data("QGFS", list("GBR", "SOO", "S13", "G1_T_XDC", "Q"))} is
+quarterly revenue.
 }
 \examples{
 \donttest{

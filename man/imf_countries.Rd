@@ -10,8 +10,9 @@ imf_countries()
 A data frame with columns \code{code} and \code{label}.
 }
 \description{
-Convenience wrapper returning the master country and area codelist
-(ISO 3-letter codes and names).
+The codes and names of every country and area in the IMF's data. Countries have
+their ISO 3-letter code. Groups such as the world (\code{G001}) and the euro area
+(\code{G163}) have codes that start with G.
 }
 \examples{
 \donttest{

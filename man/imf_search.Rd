@@ -7,7 +7,7 @@
 imf_search(pattern)
 }
 \arguments{
-\item{pattern}{Regular expression or plain text to match.}
+\item{pattern}{A regular expression, or plain text. Case does not matter.}
 }
 \value{
 A data frame: the matching rows of \code{\link[=imf_dataflows]{imf_dataflows()}}.

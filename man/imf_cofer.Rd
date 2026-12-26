@@ -14,15 +14,17 @@ imf_cofer(
 )
 }
 \arguments{
-\item{currency}{Reserve currency code: \code{"USD"}, \code{"EUR"}, \code{"JPY"}, \code{"GBP"},
-\code{"CNY"} (or \code{"T"} for the total of allocated reserves).}
+\item{currency}{Currency code, or several: \code{"USD"}, \code{"EUR"}, \code{"JPY"},
+\code{"GBP"}, \code{"CHF"}, \code{"CNY"} (from 2016), \code{"AUD"} or \code{"CAD"} (from 2012),
+\code{"OTHC"} for all other currencies, or \code{"T"} for the total.}
 
-\item{measure}{\code{"share"} (percent of allocated reserves) or \code{"value"}
-(nominal US dollars).}
+\item{measure}{\code{"share"} (percent) or \code{"value"} (US dollars, not millions).}
 
-\item{group}{Aggregate code; \code{"G001"} (the World) by default.}
+\item{group}{\code{"G001"} for the world (the default), \code{"G110"} for advanced
+economies or \code{"G200"} for emerging and developing economies. The two groups
+end in 1999.}
 
-\item{freq}{Frequency code (\code{"Q"} or \code{"A"}).}
+\item{freq}{Frequency: \code{"Q"} (from 1999) or \code{"A"} (from 1995).}
 
 \item{start, end}{Optional first and last year to keep.}
 }
@@ -30,15 +32,22 @@ imf_cofer(
 An object of class \code{imf_tbl} (a data frame).
 }
 \description{
-The share, or nominal value, of a reserve currency in allocated world foreign
-exchange reserves, from the IMF \code{COFER} data flow. COFER is published only
-for world and country-group aggregates, never individual economies.
+How much of the world's foreign exchange reserves is held in each currency,
+from the IMF \code{COFER} data flow. It covers the world and two country groups,
+never single countries.
+}
+\details{
+Since December 2025 the IMF estimates the currencies of reserves whose
+holders do not report them. From 2000 the shares are therefore shares of all
+foreign exchange reserves. Before that they are shares of the reserves whose
+currency was reported (77\% of the total in 1999), so there is a break. In both
+cases the currencies add up to 100.
 }
 \examples{
 \donttest{
 try({
-  # US dollar share of world allocated reserves
-  imf_cofer(currency = "USD", measure = "share")
+  # Shares of the dollar and the euro
+  imf_cofer(c("USD", "EUR"), measure = "share", start = 2015)
 })
 }
 }

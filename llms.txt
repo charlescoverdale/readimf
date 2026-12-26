@@ -1,30 +1,30 @@
 # readimf
 
-> Download macroeconomic and financial statistics from the International Monetary Fund data portal, served through an 'SDMX' 3.0 REST API. Install with `install.packages("readimf")`.
+> Download macroeconomic and financial statistics from the International Monetary Fund data portal, served through its SDMX 3.0 service: World Economic Outlook, consumer prices, trade, reserves, commodity prices, government finance, any other database, and old International Financial Statistics codes. No API key needed. Install with `install.packages("readimf")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/readimf/main/llms-full.txt
 
-Version: 0.1.1. License: MIT.
+License: MIT.
 
 ## Functions
 
-- [`imf_codelist()`](https://charlescoverdale.github.io/readimf/reference/imf_codelist.html): Fetch an IMF codelist
-- [`imf_cofer()`](https://charlescoverdale.github.io/readimf/reference/imf_cofer.html): Currency composition of official foreign exchange reserves (COFER)
-- [`imf_commodity()`](https://charlescoverdale.github.io/readimf/reference/imf_commodity.html): Primary commodity prices
-- [`imf_countries()`](https://charlescoverdale.github.io/readimf/reference/imf_countries.html): IMF country codelist
-- [`imf_cpi()`](https://charlescoverdale.github.io/readimf/reference/imf_cpi.html): Consumer prices
-- [`imf_data()`](https://charlescoverdale.github.io/readimf/reference/imf_data.html): Fetch data from any IMF data flow
-- [`imf_dataflows()`](https://charlescoverdale.github.io/readimf/reference/imf_dataflows.html): List the IMF data flow catalogue
-- [`imf_dimensions()`](https://charlescoverdale.github.io/readimf/reference/imf_dimensions.html): Inspect the dimensions of a data flow
-- [`imf_dots()`](https://charlescoverdale.github.io/readimf/reference/imf_dots.html): Bilateral goods trade (Direction of Trade)
-- [`imf_gfs()`](https://charlescoverdale.github.io/readimf/reference/imf_gfs.html): Government finance statistics
-- [`imf_ifs()`](https://charlescoverdale.github.io/readimf/reference/imf_ifs.html): Fetch a legacy IFS series from its new home
-- [`imf_ifs_map()`](https://charlescoverdale.github.io/readimf/reference/imf_ifs_map.html): Show the IFS migration crosswalk
-- [`imf_search()`](https://charlescoverdale.github.io/readimf/reference/imf_search.html): Search the IMF data flow catalogue
-- [`imf_weo()`](https://charlescoverdale.github.io/readimf/reference/imf_weo.html): Download World Economic Outlook data
+- [`imf_codelist()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_codelist.Rd): Fetch an IMF codelist
+- [`imf_cofer()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_cofer.Rd): Currency composition of official foreign exchange reserves (COFER)
+- [`imf_commodity()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_commodity.Rd): Primary commodity prices
+- [`imf_countries()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_countries.Rd): IMF country codelist
+- [`imf_cpi()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_cpi.Rd): Consumer prices
+- [`imf_data()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_data.Rd): Fetch data from any IMF data flow
+- [`imf_dataflows()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_dataflows.Rd): List the IMF data flow catalogue
+- [`imf_dimensions()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_dimensions.Rd): Inspect the dimensions of a data flow
+- [`imf_dots()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_dots.Rd): Bilateral goods trade (Direction of Trade)
+- [`imf_gfs()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_gfs.Rd): Government finance statistics
+- [`imf_ifs()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_ifs.Rd): Fetch a legacy IFS series from its new home
+- [`imf_ifs_map()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_ifs_map.Rd): Show the IFS migration crosswalk
+- [`imf_search()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_search.Rd): Search the IMF data flow catalogue
+- [`imf_weo()`](https://github.com/charlescoverdale/readimf/blob/main/man/imf_weo.Rd): Download World Economic Outlook data
 
 ## Documentation
 
-- [Full reference](https://charlescoverdale.github.io/readimf/reference/)
+- [Guide](https://github.com/charlescoverdale/readimf/blob/main/vignettes/readimf.Rmd)
 - [GitHub](https://github.com/charlescoverdale/readimf)
 - [CRAN](https://CRAN.R-project.org/package=readimf)

@@ -1,0 +1,146 @@
+---
+title: "Getting started with readimf"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with readimf}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = TRUE, warning = TRUE, error = FALSE,
+                      fig.path = "figure-", fig.width = 7, fig.height = 4, dpi = 96)
+knitr::knit_hooks$set(plot = function(x, options) {
+  sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x, options$fig.alt)
+})
+options(width = 80, cli.num_colors = 1L, cli.width = 80)
+one <- function(x) formatC(x, format = "f", digits = 1)
+```
+
+`readimf` fetches data from the International Monetary Fund as data frames. The
+output here is from `r trimws(format(Sys.Date(), "%e %B %Y"))`.
+
+```{r}
+library(readimf)
+```
+
+## The World Economic Outlook
+
+`imf_weo()` takes an indicator and country codes of three letters:
+
+```{r}
+growth <- imf_weo("NGDP_RPCH", country = c("GBR", "USA", "DEU"), start = 2023, end = 2027)
+growth
+```
+
+The later years are forecasts. The data do not say where history ends, which
+differs between countries. To find an indicator, search the list of codes:
+
+```{r}
+codes <- imf_codelist("CL_WEO_INDICATOR", agency = "IMF.RES")
+codes[grepl("net debt", codes$label, ignore.case = TRUE), ]
+```
+
+### How a forecast changed
+
+`vintage` gives an earlier edition. The IMF's service keeps few of them:
+
+```{r}
+imf_search("^WEO")[, c("id", "name")]
+
+then <- imf_weo("PCPIPCH", "USA", start = 2026, end = 2026, vintage = "2025-10")
+now <- imf_weo("PCPIPCH", "USA", start = 2026, end = 2026)
+```
+
+In October 2025 the IMF expected US inflation of `r one(then$value)`% in 2026.
+The current edition says `r one(now$value)`%.
+
+## Series from International Financial Statistics
+
+The IMF retired International Financial Statistics (IFS) in 2025 and split it
+into separate databases with new codes. `imf_ifs()` takes an old code:
+
+```{r}
+cpi <- imf_ifs("PCPI_IX", country = c("GBR", "USA"), freq = "A", start = 2023, end = 2025)
+cpi[, c("country", "period", "value", "reference_period")]
+```
+
+There is no US figure for 2025. The government shutdown meant that no index was
+published for October 2025, so the IMF gives no average for the year.
+
+`imf_ifs_map()` shows where each series went, and what changed:
+
+```{r}
+map <- imf_ifs_map()
+map[map$notes != "", c("ifs_code", "dataflow", "notes")]
+```
+
+Not every country has every series. When one is missing you are told, and get the
+others:
+
+```{r}
+rate <- imf_ifs("FPOLM_PA", country = c("USA", "GBR"), start = 2025, end = 2025)
+tail(rate[, c("country", "period", "value")], 3)
+```
+
+## Prices, trade, reserves and government finance
+
+```{r}
+# Inflation, percent
+imf_cpi("GBR", measure = "inflation", freq = "A", start = 2021, end = 2025)
+
+# UK goods exports to the US, dollars
+imf_dots("GBR", "USA", flow = "exports", freq = "A", start = 2023, end = 2025)
+
+# UK government revenue, percent of GDP
+imf_gfs("GBR", indicator = "revenue", measure = "pct_gdp", start = 2023)
+```
+
+The dollar's share of the world's foreign exchange reserves:
+
+```{r reserves, fig.alt = "Line chart of the US dollar share of world foreign exchange reserves, by quarter since 2000."}
+usd <- imf_cofer("USD", measure = "share", start = 2000)
+quarter <- as.integer(substr(usd$period, 1, 4)) + (as.integer(substr(usd$period, 7, 7)) - 1) / 4
+plot(quarter, usd$value, type = "l", lwd = 2, col = "#1f6feb", las = 1, bty = "n",
+     xlab = "", ylab = "Percent of world reserves", ylim = c(0, 80))
+```
+
+The share fell from `r one(usd$value[1])`% at the start of 2000 to
+`r one(usd$value[nrow(usd)])`% in `r sub("(.*)-Q(.)", "quarter \\2 of \\1", usd$period[nrow(usd)])`.
+
+## Any other database
+
+Three steps reach anything the IMF publishes. Find the database:
+
+```{r}
+imf_search("fiscal monitor")[, c("id", "name")]
+```
+
+See the dimensions of its key, in order:
+
+```{r}
+imf_dimensions("FM")
+```
+
+Then give a value for each, or `NULL` for every value. A key as text works too,
+with `+` between values and `*` for every value.
+
+```{r}
+# Government balance, percent of GDP
+balance <- imf_data("FM", list(c("GBR", "FRA"), "GNLB_S13_POGDP_PT", "A"), start = 2023, end = 2025)
+balance
+
+same <- imf_data("FM", "GBR+FRA.GNLB_S13_POGDP_PT.A", start = 2023, end = 2025)
+identical(balance$value, same$value)
+```
+
+A request that finds nothing is an error of class `readimf_no_data`, one the IMF
+refuses is `readimf_http_error`, and a failed connection is
+`readimf_offline_error`, so a script can treat them differently:
+
+```{r}
+tryCatch(
+  imf_cpi("XXX"),
+  readimf_no_data = function(e) conditionMessage(e)
+)
+```
