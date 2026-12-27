@@ -101,8 +101,8 @@ The dollar's share of the world's foreign exchange reserves:
 ```{r reserves, fig.alt = "Line chart of the US dollar share of world foreign exchange reserves, by quarter since 2000."}
 usd <- imf_cofer("USD", measure = "share", start = 2000)
 quarter <- as.integer(substr(usd$period, 1, 4)) + (as.integer(substr(usd$period, 7, 7)) - 1) / 4
-plot(quarter, usd$value, type = "l", lwd = 2, col = "#1f6feb", las = 1, bty = "n",
-     xlab = "", ylab = "Percent of world reserves", ylim = c(0, 80))
+plot(quarter, usd$value, type = "l", lwd = 2, col = "#1f6feb", las = 1, bty = "l",
+     xlab = "", ylab = "Percent of world reserves", ylim = c(0, 80), yaxs = "i")
 ```
 
 The share fell from `r one(usd$value[1])`% at the start of 2000 to
