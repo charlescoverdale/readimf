@@ -4,12 +4,9 @@
 ^cran-comments\.md$
 ^LICENSE\.md$
 ^\.DS_Store$
-^data-raw$
 ^CITATION\.cff$
 ^CRAN-SUBMISSION$
 ^llms-full\.txt$
 ^\.[^/]+$
 ^llms\.txt$
 ^README\.Rmd$
-^vignettes/.*\.orig$
-^vignettes/precompute\.R$

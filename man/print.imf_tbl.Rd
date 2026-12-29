@@ -7,16 +7,15 @@
 \method{print}{imf_tbl}(x, n = 10L, ...)
 }
 \arguments{
-\item{x}{An \code{imf_tbl}, as returned by \code{\link[=imf_data]{imf_data()}} and the functions for
-particular databases.}
+\item{x}{A result of \code{\link[=imf_data]{imf_data()}}, \code{\link[=imf_weo]{imf_weo()}}, \code{\link[=imf_cpi]{imf_cpi()}} or \code{\link[=imf_ifs]{imf_ifs()}}.}
 
 \item{n}{Number of rows to print.}
 
-\item{...}{Unused, for S3 compatibility.}
+\item{...}{Not used.}
 }
 \value{
 \code{x}, invisibly.
 }
 \description{
-Print an IMF data table
+Shows where the data came from, what they cover, and the first rows.
 }

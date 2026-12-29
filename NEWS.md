@@ -1,54 +1,78 @@
 # readimf (development version)
 
-Every function and every IFS code was checked against the IMF's own files, and
-the IFS codes against the last IFS release. Some results change.
+## Cut to eight functions
 
-## Wrong results, now fixed
+The package had 14 functions. Five of them did what one line of `imf_data()` or
+`imf_codelist()` does, and one was a table that is now on a help page. Fewer functions
+are quicker to repair when the IMF changes something. All the data are still there.
 
-* `imf_ifs("RAFA_USD")` returned reserves without gold. In IFS that code
-  included gold, and now it does here: USD 254 billion for the United States in
-  December 2025, not 243 billion. The old result is `imf_ifs("RAXG_USD")`, which
-  is new.
-* A request the IMF had no data for returned one row of missing values, as if it
-  had worked. It is now an error that says what was asked for. If only some
-  countries or indicators are missing, a warning names them.
-* Columns of codes such as `T` were read as `TRUE`, and `001` as `1`. They stay as
-  text.
+| Removed | Use instead |
+|---|---|
+| `imf_dots("USA", "GBR")` | `imf_data("IMTS", list("USA", "XG_FOB_USD", "GBR", "M"))`. For imports, `"MG_CIF_USD"` |
+| `imf_cofer("USD")` | `imf_data("COFER", list("G001", "AFXRA", "CI_USD", "SHRO_PT", "Q"))`. For dollars in place of shares, `"NV_USD"` |
+| `imf_commodity("POILWTI", "usd")` | `imf_data("PCPS", list("G001", "POILWTI", "USD", "M"))`. For the index, `"INDEX"`; its change on a year, `"INDEX_PCHY"`; its change on the last period, `"INDEX_PCH"` |
+| `imf_gfs("GBR")` | `imf_data("GFS_SOO", list("GBR", "S13", "G1", "G1_T", "XDC", "A"))`. For spending, `"G2M", "G2M_T"`; for per cent of GDP, `"POGDP_PT"` |
+| `imf_countries()` | `imf_codelist("CL_COUNTRY")` |
+| `imf_ifs_map()` | The table in `?imf_ifs` |
 
-## Things that never worked
+Each was run against the function it replaces on 28 December 2026 and gave the same
+data. Add `start` and `end` for the years, as before.
 
-* `imf_cofer()` with two or more currencies.
-* `imf_data()` with no key, which should return every series.
-* `imf_gfs(freq = "Q")`. The IMF keeps quarterly figures in another database, and
-  the error now says how to get them.
-* `imf_weo()` with an edition the IMF no longer serves gave an error about access
-  rights. It now lists the editions there are.
+The guide has gone too. The README has new examples.
 
-## New
+## Corrections: results change
 
-* A `reference_period` column gives the base of an index. It differs between
-  countries, so levels cannot be compared without it.
-* `country = NULL` works in `imf_cpi()`, `imf_gfs()` and `imf_ifs()`, and returns
-  every country. The help said this needed an API key. It does not.
+Results from version 0.1.1 that use any of these should be run again.
+
+* **`imf_ifs("RAFA_USD")` left out gold.** In International Financial Statistics (IFS)
+  that code included it, and now it does here: USD 254 billion for the United States in
+  December 2025, not 243 billion. The old result is `imf_ifs("RAXG_USD")`, which is new.
+* A request the IMF had no data for returned a row or more of missing values, as if it
+  had worked. It is now an error that says what was asked for. If only some countries or
+  indicators are missing, a warning names them.
+* Columns of codes such as `T` were read as `TRUE`, and `001` as `1`. They stay as text.
+* The names in `imf_data(key = list(FREQUENCY = "A", COUNTRY = "GBR"))` were ignored, and
+  the order decided. They are now matched to the dimensions of the database, and you can
+  leave some out.
+
+## New features
+
+* `imf_weo()` has a column `forecast`: `TRUE` for the years after the last one with
+  official statistics, which the IMF gives for each country and indicator. The help
+  explains where it is `NA`.
+* `imf_cpi()` and `imf_ifs()` have a column `reference_period` for an index: the period
+  in which it is 100. It differs between countries, so levels cannot be compared.
+* `country = NULL` returns every country in `imf_cpi()` and `imf_ifs()`. The help said
+  that this needed a key from the IMF. It does not.
 * `imf_ifs()` knows the real IFS code for inflation, `PCPI_PC_CP_A_PT`.
-* `imf_ifs_map()` has a `notes` column, which says what changed.
-* Codes can be in lower case, and a two-letter country code gets a helpful error.
-  Years are checked before anything is downloaded.
+
+## Fixes
+
+* `imf_data()` with no key failed. It returns the whole database.
+* `imf_weo()` with an edition the IMF does not serve gave an error about access rights.
+  It now lists the editions there are.
+* When the IMF could not be reached, `imf_dataflows()` returned an old list that came
+  with the package, and kept it for the session. It is now an error. The list has gone.
+* Every argument is checked before anything is sent, and the message names the argument.
+  Codes can be in lower case, except in a key for `imf_data()`.
 * Errors have classes: `readimf_no_data`, `readimf_http_error` and
-  `readimf_offline_error`.
-
-## Other changes
-
-* When the list of databases cannot be downloaded, the copy that comes with the
-  package is used with a warning, and the next call tries again. Before, the old
-  list stayed for the whole session without a word. The copy is up to date.
-* A long wait asked for by the server is reported, not slept through.
-* The help is corrected: values are in single units, not in the scale the IMF
-  displays; the IMF's UK inflation is CPIH; the reserve currency shares are of all
-  reserves since the IMF's December 2025 revision; and government finance follows
-  the IMF's own accounting.
-* The README and the guide are built by running their code.
+  `readimf_offline_error`. A web page or an empty file in place of data is an error.
+* A long wait asked for by the IMF is reported, not slept through. Requests are spaced
+  out to about one a second.
+* The help says what it left out: values are in single units, not in the scale the IMF
+  displays; the IMF's UK inflation is CPIH; and some old series are out of date.
 * Needs httr2 1.2.2 or later.
+
+## If you used a removed function
+
+These faults are in version 0.1.1:
+
+* `imf_cofer()` failed with two or more currencies. Its help said that shares are of
+  allocated reserves, those whose currency is reported. From 2000 they are of all
+  foreign exchange reserves, because since December 2025 the IMF estimates the rest.
+* `imf_gfs(freq = "Q")` never worked. Quarterly figures are in another database:
+  `imf_data("QGFS", list("GBR", "SOO", "S13", "G1_T_XDC", "Q"))`.
+* `imf_dots()` said that the United Kingdom does not report its trade. It does.
 
 # readimf 0.1.1
 
@@ -59,7 +83,7 @@ economy" and "every indicator", and `imf_data()` documents an empty key
 element as a wildcard. All of them returned a single blank row instead:
 the IMF's SDMX 3.0 API reads an empty key position as "no value", not
 "any value". For example `imf_weo(indicator = "NGDP_RPCH")` returned one
-empty row; it now returns all 208 economies. Empty key positions are now
+empty row; it now returns every economy and country group. Empty key positions are now
 sent as the SDMX 3.0 wildcard `*`.
 
 ## Examples

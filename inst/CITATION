@@ -2,7 +2,7 @@ citHeader("To cite the readimf package in publications, please use:")
 
 bibentry(
   bibtype = "Manual",
-  title   = "{readimf}: Access International Monetary Fund Data via the 'SDMX' 3.0 API",
+  title   = "{readimf}: Download International Monetary Fund Data",
   author  = person("Charles", "Coverdale"),
   year    = "2026",
   note    = paste("R package version", meta$Version),

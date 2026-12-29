@@ -11,13 +11,17 @@
 
 #' Print an IMF data table
 #'
-#' @param x An `imf_tbl`, as returned by [imf_data()] and the functions for
-#'   particular databases.
+#' Shows where the data came from, what they cover, and the first rows.
+#'
+#' @param x A result of [imf_data()], [imf_weo()], [imf_cpi()] or [imf_ifs()].
 #' @param n Number of rows to print.
-#' @param ... Unused, for S3 compatibility.
+#' @param ... Not used.
 #' @return `x`, invisibly.
 #' @export
 print.imf_tbl <- function(x, n = 10L, ...) {
+  if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 0) {
+    cli::cli_abort("{.arg n} must be one number of rows.", call = NULL)
+  }
   # Subsetting a data frame drops these attributes.
   from <- c(attr(x, "imf_agency"), attr(x, "imf_dataflow"))
   title <- paste(c("IMF data", if (length(from)) paste(from, collapse = "/")), collapse = ": ")

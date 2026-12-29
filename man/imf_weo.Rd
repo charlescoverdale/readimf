@@ -2,7 +2,7 @@
 % Please edit documentation in R/imf_weo.R
 \name{imf_weo}
 \alias{imf_weo}
-\title{Download World Economic Outlook data}
+\title{World Economic Outlook}
 \usage{
 imf_weo(
   indicator = NULL,
@@ -13,42 +13,60 @@ imf_weo(
 )
 }
 \arguments{
-\item{indicator}{Character vector of WEO indicator codes, for example
-\code{"NGDP_RPCH"} (real GDP growth), \code{"NGDPD"} (GDP in US dollars) or
-\code{"PCPIPCH"} (inflation). \code{NULL} (the default) returns every indicator.
-\code{imf_codelist("CL_WEO_INDICATOR", agency = "IMF.RES")} lists them.}
+\item{indicator}{Codes of indicators, for example \code{"NGDP_RPCH"} (growth in real
+GDP), \code{"NGDPD"} (GDP in US dollars) or \code{"PCPIPCH"} (inflation). \code{NULL} (the
+default) returns all of them. \code{imf_codelist("CL_WEO_INDICATOR", agency = "IMF.RES")} lists them.}
 
-\item{country}{Character vector of ISO 3-letter country codes, for example
-\code{c("GBR", "USA")}. \code{NULL} (the default) returns every economy, along with
-groups such as the world (\code{G001}).}
+\item{country}{Country codes of three letters, for example \code{c("GBR", "USA")}.
+\code{NULL} (the default) returns every economy, and groups such as the world
+(\code{"G001"}).}
 
-\item{start, end}{Optional first and last year to keep, for example \code{2000}
-and \code{2024}.}
+\item{start, end}{First and last year to keep.}
 
-\item{vintage}{\code{"latest"} (the default) for the current edition, or an earlier
-one as \code{"YYYY-MM"}, such as \code{"2025-10"}.}
+\item{vintage}{\code{"latest"} (the default) for the present edition, or an earlier
+one as year and month, such as \code{"2025-10"}.}
 }
 \value{
-An object of class \code{imf_tbl} (a data frame) with columns \code{country},
-\code{indicator}, \code{freq}, \code{period} and \code{value}.
+A data frame of class \code{imf_tbl} with columns \code{country}, \code{indicator},
+\code{freq} (always \code{"A"}), \code{period} (the year), \code{value} and \code{forecast}.
 }
 \description{
-Fetch series from the IMF World Economic Outlook (WEO), its main forecast,
-published each April and October.
+The IMF's main forecasts: growth, inflation, public finances and more for about
+200 economies, published twice a year, usually in April and October.
 }
-\details{
-Annual figures run from 1980 to several years ahead, so the later ones are
-forecasts. Values are in single units: GDP in dollars rather than the billions
-of the published tables, and population in persons rather than millions.
+\section{Which years are forecasts}{
 
-The IMF's service keeps few past editions. In December 2026 it had October 2025
-and April 2026. \code{imf_search("^WEO")} lists them. Older ones are files on the
-IMF's website.
+For each country and indicator the IMF gives the last year with official
+statistics. The years after it are the estimates and forecasts of its staff, and
+have \code{forecast = TRUE}. That can start years in the past: for some countries the
+official figures are old. \code{forecast} is \code{NA} where it cannot be told:
+\itemize{
+\item groups of countries, except the euro area, and indicators of purchasing power
+parity (\code{PPP...}), for which the IMF gives no last year. Nor does it for the odd
+series of one country, such as the population of Guinea;
+\item one year for countries that report by fiscal year, such as India. If the last
+official year is 2025/26, then 2026 is \code{NA}, because the IMF puts some countries'
+fiscal years under the first calendar year and others' under the second.
 }
+}
+
+\section{Units}{
+
+Values are in single units: GDP is in dollars, not the billions of the published
+tables, and population in persons. For growth and other rates, 1.2 means 1.2 per cent.
+}
+
+\section{Past editions}{
+
+The IMF's service keeps few of them: in December 2026 it had those of October 2025
+and April 2026. \code{imf_search("^WEO")} lists them. Save a copy of an edition if you
+may want to compare later.
+}
+
 \examples{
 \donttest{
 try({
-  imf_weo("NGDP_RPCH", country = c("GBR", "USA"), start = 2015, end = 2024)
+  imf_weo("NGDP_RPCH", country = c("GBR", "USA"), start = 2024, end = 2028)
 })
 }
 }

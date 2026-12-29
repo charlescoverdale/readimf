@@ -4,9 +4,9 @@
 \name{readimf-package}
 \alias{readimf}
 \alias{readimf-package}
-\title{readimf: Access International Monetary Fund Data via the 'SDMX' 3.0 API}
+\title{readimf: Download International Monetary Fund Data}
 \description{
-Download macroeconomic and financial statistics from the International Monetary Fund data portal (\url{https://data.imf.org}), served through an 'SDMX' 3.0 REST API. Has functions for the World Economic Outlook, consumer prices, bilateral trade, the currency composition of reserves, commodity prices and government finance, and a general one for any other database. Series from International Financial Statistics, which the Fund retired in 2025, can be fetched by their old codes.
+Downloads statistics and forecasts of the International Monetary Fund (IMF) \url{https://data.imf.org} as data frames. Has functions for the World Economic Outlook, with the years that are forecasts marked and past editions, and for consumer prices, and a general one for any other IMF database. Twelve series of International Financial Statistics, which the IMF ended as a single database in 2025, can be fetched by their old codes. No account or key is needed.
 }
 \seealso{
 Useful links:
@@ -25,4 +25,10 @@ Authors:
 }
 
 }
+\concept{International Financial Statistics}
+\concept{International Monetary Fund}
+\concept{World Economic Outlook}
+\concept{exchange rates}
+\concept{forecasts}
+\concept{inflation}
 \keyword{internal}

@@ -1,33 +1,31 @@
 Package: readimf
-Title: Access International Monetary Fund Data via the 'SDMX' 3.0 API
+Title: Download International Monetary Fund Data
 Version: 0.1.1.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Download macroeconomic and financial statistics from the
-    International Monetary Fund data portal (<https://data.imf.org>), served
-    through an 'SDMX' 3.0 REST API. Has functions for the World Economic Outlook,
-    consumer prices, bilateral trade, the currency composition of reserves,
-    commodity prices and government finance, and a general one for any other
-    database. Series from International Financial Statistics, which the Fund
-    retired in 2025, can be fetched by their old codes.
+Description: Downloads statistics and forecasts of the International Monetary Fund
+    (IMF) <https://data.imf.org> as data frames. Has functions for the World
+    Economic Outlook, with the years that are forecasts marked and past editions,
+    and for consumer prices, and a general one for any other IMF database. Twelve
+    series of International Financial Statistics, which the IMF ended as a single
+    database in 2025, can be fetched by their old codes. No account or key is needed.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
 Depends:
     R (>= 4.1.0)
 Imports:
-    cli,
+    cli (>= 3.6.0),
     httr2 (>= 1.2.2),
     jsonlite,
+    rlang (>= 1.1.0),
     utils
 Suggests:
-    knitr,
-    rmarkdown,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    withr
 URL: https://github.com/charlescoverdale/readimf
 BugReports: https://github.com/charlescoverdale/readimf/issues
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3
-VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0

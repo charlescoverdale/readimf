@@ -1,79 +1,105 @@
-#' Download World Economic Outlook data
+#' World Economic Outlook
 #'
-#' @description
-#' Fetch series from the IMF World Economic Outlook (WEO), its main forecast,
-#' published each April and October.
+#' The IMF's main forecasts: growth, inflation, public finances and more for about
+#' 200 economies, published twice a year, usually in April and October.
 #'
-#' @details
-#' Annual figures run from 1980 to several years ahead, so the later ones are
-#' forecasts. Values are in single units: GDP in dollars rather than the billions
-#' of the published tables, and population in persons rather than millions.
+#' @section Which years are forecasts:
+#' For each country and indicator the IMF gives the last year with official
+#' statistics. The years after it are the estimates and forecasts of its staff, and
+#' have `forecast = TRUE`. That can start years in the past: for some countries the
+#' official figures are old. `forecast` is `NA` where it cannot be told:
 #'
-#' The IMF's service keeps few past editions. In December 2026 it had October 2025
-#' and April 2026. `imf_search("^WEO")` lists them. Older ones are files on the
-#' IMF's website.
+#' * groups of countries, except the euro area, and indicators of purchasing power
+#'   parity (`PPP...`), for which the IMF gives no last year. Nor does it for the odd
+#'   series of one country, such as the population of Guinea;
+#' * one year for countries that report by fiscal year, such as India. If the last
+#'   official year is 2025/26, then 2026 is `NA`, because the IMF puts some countries'
+#'   fiscal years under the first calendar year and others' under the second.
 #'
-#' @param indicator Character vector of WEO indicator codes, for example
-#'   `"NGDP_RPCH"` (real GDP growth), `"NGDPD"` (GDP in US dollars) or
-#'   `"PCPIPCH"` (inflation). `NULL` (the default) returns every indicator.
-#'   `imf_codelist("CL_WEO_INDICATOR", agency = "IMF.RES")` lists them.
-#' @param country Character vector of ISO 3-letter country codes, for example
-#'   `c("GBR", "USA")`. `NULL` (the default) returns every economy, along with
-#'   groups such as the world (`G001`).
-#' @param start,end Optional first and last year to keep, for example `2000`
-#'   and `2024`.
-#' @param vintage `"latest"` (the default) for the current edition, or an earlier
-#'   one as `"YYYY-MM"`, such as `"2025-10"`.
+#' @section Units:
+#' Values are in single units: GDP is in dollars, not the billions of the published
+#' tables, and population in persons. For growth and other rates, 1.2 means 1.2 per cent.
 #'
-#' @return An object of class `imf_tbl` (a data frame) with columns `country`,
-#'   `indicator`, `freq`, `period` and `value`.
+#' @section Past editions:
+#' The IMF's service keeps few of them: in December 2026 it had those of October 2025
+#' and April 2026. `imf_search("^WEO")` lists them. Save a copy of an edition if you
+#' may want to compare later.
 #'
+#' @param indicator Codes of indicators, for example `"NGDP_RPCH"` (growth in real
+#'   GDP), `"NGDPD"` (GDP in US dollars) or `"PCPIPCH"` (inflation). `NULL` (the
+#'   default) returns all of them. `imf_codelist("CL_WEO_INDICATOR", agency =
+#'   "IMF.RES")` lists them.
+#' @param country Country codes of three letters, for example `c("GBR", "USA")`.
+#'   `NULL` (the default) returns every economy, and groups such as the world
+#'   (`"G001"`).
+#' @param start,end First and last year to keep.
+#' @param vintage `"latest"` (the default) for the present edition, or an earlier
+#'   one as year and month, such as `"2025-10"`.
+#' @return A data frame of class `imf_tbl` with columns `country`, `indicator`,
+#'   `freq` (always `"A"`), `period` (the year), `value` and `forecast`.
 #' @examples
 #' \donttest{
 #' try({
-#'   imf_weo("NGDP_RPCH", country = c("GBR", "USA"), start = 2015, end = 2024)
+#'   imf_weo("NGDP_RPCH", country = c("GBR", "USA"), start = 2024, end = 2028)
 #' })
 #' }
 #' @export
 imf_weo <- function(indicator = NULL, country = NULL,
                     start = NULL, end = NULL, vintage = "latest") {
-  country <- .imf_codes(country, "country", countries = TRUE)
-  indicator <- .imf_codes(indicator, "indicator")
+  indicator <- .imf_codes(indicator, "indicator", "NGDP_RPCH")
+  country <- .imf_countries(country)
   years <- .imf_check_years(start, end)
   flow <- .imf_weo_flow(vintage)
   what <- paste0("World Economic Outlook ",
                  if (is.null(indicator)) "series" else paste(indicator, collapse = ", "),
                  if (!is.null(country)) paste(" for", paste(country, collapse = ", ")))
-  out <- .imf_series("IMF.RES", flow, .imf_key(country, indicator, "A"), years = years,
-                     what = what, vintage = if (is.null(vintage)) "latest" else vintage)
+  # The IMF leaves its marker of the last official year out of the reply when the
+  # key names several series in full, so ask for every frequency. There is only "A".
+  out <- .imf_series("IMF.RES", flow, .imf_key(country, indicator, "*"), years, what,
+                     hint = "{.code imf_codelist(\"CL_WEO_INDICATOR\", agency = \"IMF.RES\")} lists the indicators.",
+                     query = "?attributes=LATEST_ACTUAL_ANNUAL_DATA",
+                     vintage = if (is.null(vintage)) "latest" else vintage)
+  if (!all(out$freq == "A")) .imf_unreadable(what)
   .imf_warn_missing(country, out$country, "country")
   .imf_warn_missing(indicator, out$indicator, "indicator")
+
+  marker <- if (is.null(out$latest_actual)) NA_character_ else out$latest_actual
+  out$latest_actual <- NULL
+  out$forecast <- .imf_forecast(out$period, marker)
+  marked <- nchar(out$country) == 3L & !startsWith(out$indicator, "PPP")
+  if (any(marked) && all(is.na(marker[marked]))) {
+    cli::cli_warn(c("The IMF's reply does not say which years are forecasts, so {.field forecast} is NA.",
+                    i = "Please report it at {.url {IMF_ISSUES}}."), call = NULL)
+  }
   out
 }
 
+# TRUE for years after the last with official statistics. The IMF writes that year
+# as "2025" or, for a fiscal year, "FY2024/25".
+.imf_forecast <- function(year, marker) {
+  fiscal <- grepl("^FY[0-9]{4}/[0-9]{2}$", marker)
+  marker[!fiscal & !grepl("^[0-9]{4}$", marker)] <- NA
+  last <- as.integer(sub("^FY([0-9]{4}).*", "\\1", marker))
+  ifelse(fiscal & year == last + 1L, NA, year > last)
+}
+
 # The data flow of an edition, such as WEO_2025_OCT_VINTAGE.
-.imf_weo_flow <- function(vintage = "latest") {
+.imf_weo_flow <- function(vintage) {
   if (is.null(vintage) || identical(vintage, "latest")) return("WEO")
   if (!is.character(vintage) || length(vintage) != 1L ||
       !grepl("^[0-9]{4}-(0[1-9]|1[0-2])$", vintage)) {
-    cli::cli_abort(c(
-      "{.arg vintage} must be {.val latest} or a year and month such as {.val 2025-10}.",
-      x = "You supplied {.val {vintage}}."
-    ), call = NULL)
+    cli::cli_abort("{.arg vintage} must be {.val latest} or a year and month such as {.val 2025-10}.",
+                   call = NULL)
   }
-  part <- function(from, to) as.integer(substr(vintage, from, to))
-  flow <- sprintf("WEO_%d_%s_VINTAGE", part(1L, 4L), toupper(month.abb[part(6L, 7L)]))
   ids <- imf_dataflows()$id
-  if (!flow %in% ids) {
-    have <- regmatches(ids, regexec("^WEO_([0-9]{4})_([A-Z]{3})[A-Z]*_VINTAGE$", ids))
-    have <- vapply(have[lengths(have) == 3L], function(m) {
-      sprintf("%s-%02d", m[2L], match(m[3L], toupper(month.abb)))
-    }, character(1))
+  ids <- ids[grepl("^WEO_[0-9]{4}_[A-Z]{3}_VINTAGE$", ids)]
+  have <- sprintf("%s-%02d", substr(ids, 5L, 8L), match(substr(ids, 10L, 12L), toupper(month.abb)))
+  if (!vintage %in% have) {
     cli::cli_abort(c(
       "The IMF's service does not have the {vintage} World Economic Outlook.",
-      i = "It has {.val {sort(have)}}, and {.val latest} for the current edition.",
+      i = "It has {.val {sort(have)}}, and {.val latest} for the present edition.",
       i = "Older editions are files on the IMF's website."
     ), class = "readimf_no_data", call = NULL)
   }
-  flow
+  ids[match(vintage, have)]
 }

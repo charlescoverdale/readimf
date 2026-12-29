@@ -9,8 +9,7 @@ returned a row of missing values, and several documented options did not work.
 Details in NEWS.md.
 
 Examples that need the network are in `\donttest{}` and wrapped in `try()`. Tests
-that need it are skipped on CRAN. The vignette is built in advance, so building it
-needs no network.
+that need it are skipped on CRAN.
 
 ## Downstream dependencies
 
