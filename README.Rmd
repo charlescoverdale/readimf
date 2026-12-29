@@ -9,7 +9,10 @@ output:
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.path = "man/figures/README-", fig.width = 8, fig.height = 4.4,
-                      dpi = 150, dev.args = list(type = "cairo"))
+                      dpi = 150)
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 knitr::knit_hooks$set(plot = function(x, options) {
   sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x, options$fig.alt)
 })
@@ -31,18 +34,16 @@ stopifnot(setequal(editions, c("WEO_2025_OCT_VINTAGE", "WEO_2026_APR_VINTAGE")))
 
 Download the International Monetary Fund's forecasts and statistics into R.
 
-## The IMF has a number for almost every economy. Some of them have not happened yet.
+## About the data
 
-Twice a year the International Monetary Fund (IMF) publishes the World Economic Outlook: growth, inflation, debt and more for about 200 economies, from 1980 to five years ahead. It also collects what countries report about their prices, trade, reserves and interest rates. If you want to compare Britain with Brazil, this is a good place to start.
+The International Monetary Fund (IMF) publishes the World Economic Outlook twice a year. It has growth, inflation, debt and other figures for about 200 economies, from 1980 to five years ahead. The IMF also publishes statistics that countries report on prices, trade, reserves and interest rates. All of it is free, and you don't need an account.
 
-The data are free and need no account. They are not simple to use:
+`readimf` reads these data and returns data frames. It handles these steps:
 
-- **There are `r databases` databases,** not counting past editions, and each has its own way of asking. UK growth is `GBR.NGDP_RPCH.A` in one, and the UK price index is `GBR.CPI._T.IX.M` in another
-- **The past and the future look the same.** Growth comes as one column of numbers up to 2031. The IMF knows the last year with official figures for each country, but its reply does not include it unless you ask
-- **The old codes are gone.** Many scripts asked for series from International Financial Statistics, such as `PCPI_IX`. In March 2025 the IMF [announced](https://data.imf.org/en/news/accessing%20international%20financial%20statistics) the end of this as a single dataset. The series are now spread over other databases, under new codes
-- **"No data" looks like data.** Ask for a country that has none, and the IMF sends a row of blanks and reports success
-
-`readimf` writes the request, checks the reply, marks the forecasts, and returns a data frame. It also takes twelve of the old codes.
+- The IMF has `r databases` databases, each with its own codes. The package has functions for the most used ones
+- Past figures and forecasts come in the same column. The package marks which are forecasts
+- If a country has no data, the IMF returns a blank row. The package tells you
+- Many codes changed in 2025. It still accepts twelve of the old ones, such as `PCPI_IX`
 
 ## How is this different from what already exists?
 
@@ -88,25 +89,43 @@ How is the world economy doing, and how much of that does anybody know?
 
 ### 1. Who has grown since the pandemic?
 
-```{r growth, fig.alt = "Line chart of real GDP in the United States, Canada, United Kingdom and Germany, 2019 = 100, with the IMF's forecasts to 2031 as dashed lines"}
+```{r}
 library(readimf)
 
 growth <- imf_weo("NGDP_RPCH", c("USA", "CAN", "GBR", "DEU"), start = 2020)
 growth$size <- ave(growth$value, growth$country, FUN = function(g) 100 * cumprod(1 + g / 100))
-
-colours <- c(USA = "#1f4e79", GBR = "#c0504d", DEU = "#7f7f7f", CAN = "#d08a00")
-par(mar = c(2.5, 4, 2.5, 7), las = 1, bty = "l")
-plot(NULL, xlim = c(2019, 2031), ylim = c(85, 135), xaxs = "i", yaxs = "i", xlab = "", ylab = "2019 = 100")
-for (k in names(colours)) {
-  x <- growth[growth$country == k, ]
-  lines(c(2019, x$period), c(100, x$size), lwd = 2, lty = "22", col = colours[k])
-  lines(c(2019, x$period[!x$forecast]), c(100, x$size[!x$forecast]), lwd = 2, col = colours[k])
-}
-end <- growth[growth$period == 2031, ]
-mtext(c(CAN = "Canada", DEU = "Germany", GBR = "United Kingdom", USA = "United States")[end$country],
-      side = 4, at = end$size, line = 0.3, col = colours[end$country])
-title("Size of the economy, after inflation. Dashed: IMF forecast", adj = 0, font.main = 1)
 ```
+
+```{r growth, echo = FALSE, fig.cap = "", fig.alt = "Line chart of real GDP in the United States, Canada, United Kingdom and Germany, 2019 = 100, with the IMF's forecasts to 2031 as dashed lines"}
+local({
+  paint <- c(USA = blue, CAN = gold, GBR = red, DEU = "#6b7684")
+  full <- c(USA = "United States", CAN = "Canada", GBR = "United Kingdom", DEU = "Germany")
+  g <- rbind(growth[c("country", "period", "size", "forecast")], data.frame(country = names(paint), period = 2019, size = 100, forecast = FALSE))
+  g <- g[order(g$country, g$period), ]
+  known <- g[!g$forecast, ]
+  from <- max(known$period)
+  end <- g[g$period == 2031, ]
+  end <- end[match(names(paint), end$country), ]
+  stopifnot(end$country[which.max(end$size)] == "USA")
+  ggplot(g, aes(period, size, colour = country)) +
+    annotate("rect", xmin = from, xmax = 2031, ymin = 88, ymax = 135, fill = "#f1f4f7") +
+    geom_hline(yintercept = 100, colour = ink, linewidth = 0.4) +
+    geom_line(linewidth = 1, linetype = "21") +
+    geom_line(data = known, linewidth = 1.1) +
+    tag(2031.2, end$size, sprintf("%s +%.0f%%", full[end$country], end$size - 100), paint) +
+    tag(2030.9, 133.4, "IMF forecast", muted, hjust = 1, bold = FALSE, size = 3.8) +
+    scale_colour_manual(values = paint) +
+    scale_y_continuous(breaks = seq(90, 130, 10), limits = c(88, 135), expand = c(0, 0)) +
+    scale_x_continuous(breaks = seq(2019, 2031, 2), expand = c(0, 0)) +
+    coord_cartesian(clip = "off") +
+    words("The IMF expects the US economy to keep pulling ahead",
+          "Size of the economy after inflation, 2019 = 100",
+          "International Monetary Fund, World Economic Outlook") +
+    theme_readme(right = 140)
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/readimf/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 size <- function(k, y) growth$size[growth$country == k & growth$period == y] - 100
@@ -121,7 +140,7 @@ By `r last` the US economy was `r one(size("USA", last))` per cent larger than i
 
 The IMF keeps some past editions. Take what it said about 2025 in October 2025, with under three months of the year left, and compare it with the official figures that have come out since:
 
-```{r errors, fig.alt = "Dot chart of growth in 2025 in ten large economies: the IMF's forecast of October 2025 and the official figure since"}
+```{r}
 then <- imf_weo("NGDP_RPCH", start = 2025, end = 2025, vintage = "2025-10")
 now  <- imf_weo("NGDP_RPCH", start = 2025, end = 2025)
 
@@ -132,15 +151,27 @@ summary(abs(both$miss))
 
 big <- c("USA", "CHN", "DEU", "AUS", "JPN", "GBR", "FRA", "ITA", "BRA", "CAN")
 x <- both[match(rev(big), both$country), ]
-par(mar = c(4, 4, 2.5, 1), las = 1, bty = "l")
-plot(NULL, xlim = c(0, 6), ylim = c(0.5, 10.5), yaxt = "n", xlab = "Growth in 2025, per cent", ylab = "")
-axis(2, seq_along(big), x$country)
-segments(x$value_then, seq_along(big), x$value_now, seq_along(big), col = "grey60")
-points(x$value_then, seq_along(big), pch = 21, bg = "white", col = "#1f4e79", cex = 1.4)
-points(x$value_now, seq_along(big), pch = 19, col = "#1f4e79", cex = 1.4)
-legend("bottomright", c("Forecast, October 2025", "Official figure"), pch = c(21, 19),
-       col = "#1f4e79", pt.cex = 1.4, inset = 0.02, bty = "n")
-title("What the IMF expected, and what the statistics office reported", adj = 0, font.main = 1)
+```
+
+```{r errors, echo = FALSE, fig.cap = "", fig.alt = "Dot chart of growth in 2025 in ten large economies: the IMF's forecast of October 2025 and the official figure since"}
+local({
+  full <- c(USA = "United States", CHN = "China", DEU = "Germany", AUS = "Australia", JPN = "Japan", GBR = "United Kingdom",
+            FRA = "France", ITA = "Italy", BRA = "Brazil", CAN = "Canada")
+  d <- data.frame(country = full[x$country], then = x$value_then, now = x$value_now)
+  d <- d[order(d$now), ]
+  d$country <- factor(d$country, d$country)
+  ggplot(d, aes(y = country)) +
+    geom_segment(aes(x = then, xend = now, yend = country), colour = faint, linewidth = 1.6) +
+    geom_point(aes(x = then), shape = 21, fill = "white", colour = blue, size = 3.4, stroke = 1.1) +
+    geom_point(aes(x = now), colour = blue, size = 3.8) +
+    tag(d$then[10] - 0.12, 10, "Forecast", muted, hjust = 1) +
+    tag(d$now[10] + 0.12, 10, "Official figure", blue) +
+    scale_x_continuous(breaks = 0:5, limits = c(0, 6.6), expand = c(0, 0), labels = function(x) paste0(x, "%")) +
+    words(sprintf("Growth beat the IMF's forecast in %s of ten large economies", c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")[sum(round(d$now, 1) > round(d$then, 1))]),
+          "Growth in 2025: the forecast made in October 2025, and the official figure since",
+          "International Monetary Fund, World Economic Outlook") +
+    theme_readme("x") + theme(axis.text.y = element_text(colour = ink, size = 12))
+})
 ```
 
 ```{r, include = FALSE}

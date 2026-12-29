@@ -20,35 +20,25 @@ MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/
 Download the International Monetary Fund’s forecasts and statistics into
 R.
 
-## The IMF has a number for almost every economy. Some of them have not happened yet.
+## About the data
 
-Twice a year the International Monetary Fund (IMF) publishes the World
-Economic Outlook: growth, inflation, debt and more for about 200
-economies, from 1980 to five years ahead. It also collects what
-countries report about their prices, trade, reserves and interest rates.
-If you want to compare Britain with Brazil, this is a good place to
-start.
+The International Monetary Fund (IMF) publishes the World Economic
+Outlook twice a year. It has growth, inflation, debt and other figures
+for about 200 economies, from 1980 to five years ahead. The IMF also
+publishes statistics that countries report on prices, trade, reserves
+and interest rates. All of it is free, and you don’t need an account.
 
-The data are free and need no account. They are not simple to use:
+`readimf` reads these data and returns data frames. It handles these
+steps:
 
-- **There are 110 databases,** not counting past editions, and each has
-  its own way of asking. UK growth is `GBR.NGDP_RPCH.A` in one, and the
-  UK price index is `GBR.CPI._T.IX.M` in another
-- **The past and the future look the same.** Growth comes as one column
-  of numbers up to 2031. The IMF knows the last year with official
-  figures for each country, but its reply does not include it unless you
-  ask
-- **The old codes are gone.** Many scripts asked for series from
-  International Financial Statistics, such as `PCPI_IX`. In March 2025
-  the IMF
-  [announced](https://data.imf.org/en/news/accessing%20international%20financial%20statistics)
-  the end of this as a single dataset. The series are now spread over
-  other databases, under new codes
-- **“No data” looks like data.** Ask for a country that has none, and
-  the IMF sends a row of blanks and reports success
-
-`readimf` writes the request, checks the reply, marks the forecasts, and
-returns a data frame. It also takes twelve of the old codes.
+- The IMF has 110 databases, each with its own codes. The package has
+  functions for the most used ones
+- Past figures and forecasts come in the same column. The package marks
+  which are forecasts
+- If a country has no data, the IMF returns a blank row. The package
+  tells you
+- Many codes changed in 2025. It still accepts twelve of the old ones,
+  such as `PCPI_IX`
 
 ## How is this different from what already exists?
 
@@ -110,22 +100,12 @@ library(readimf)
 
 growth <- imf_weo("NGDP_RPCH", c("USA", "CAN", "GBR", "DEU"), start = 2020)
 growth$size <- ave(growth$value, growth$country, FUN = function(g) 100 * cumprod(1 + g / 100))
-
-colours <- c(USA = "#1f4e79", GBR = "#c0504d", DEU = "#7f7f7f", CAN = "#d08a00")
-par(mar = c(2.5, 4, 2.5, 7), las = 1, bty = "l")
-plot(NULL, xlim = c(2019, 2031), ylim = c(85, 135), xaxs = "i", yaxs = "i", xlab = "", ylab = "2019 = 100")
-for (k in names(colours)) {
-  x <- growth[growth$country == k, ]
-  lines(c(2019, x$period), c(100, x$size), lwd = 2, lty = "22", col = colours[k])
-  lines(c(2019, x$period[!x$forecast]), c(100, x$size[!x$forecast]), lwd = 2, col = colours[k])
-}
-end <- growth[growth$period == 2031, ]
-mtext(c(CAN = "Canada", DEU = "Germany", GBR = "United Kingdom", USA = "United States")[end$country],
-      side = 4, at = end$size, line = 0.3, col = colours[end$country])
-title("Size of the economy, after inflation. Dashed: IMF forecast", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-growth-1.png" alt="Line chart of real GDP in the United States, Canada, United Kingdom and Germany, 2019 = 100, with the IMF's forecasts to 2031 as dashed lines" width="100%" />
+
+<sub>The code for the charts on this page is in
+[README.Rmd](https://github.com/charlescoverdale/readimf/blob/main/README.Rmd).</sub>
 
 By 2025 the US economy was 15.6 per cent larger than in 2019, the
 Canadian 11.6 per cent, the British 5.4 per cent and the German 0.8 per
@@ -152,15 +132,6 @@ summary(abs(both$miss))
 
 big <- c("USA", "CHN", "DEU", "AUS", "JPN", "GBR", "FRA", "ITA", "BRA", "CAN")
 x <- both[match(rev(big), both$country), ]
-par(mar = c(4, 4, 2.5, 1), las = 1, bty = "l")
-plot(NULL, xlim = c(0, 6), ylim = c(0.5, 10.5), yaxt = "n", xlab = "Growth in 2025, per cent", ylab = "")
-axis(2, seq_along(big), x$country)
-segments(x$value_then, seq_along(big), x$value_now, seq_along(big), col = "grey60")
-points(x$value_then, seq_along(big), pch = 21, bg = "white", col = "#1f4e79", cex = 1.4)
-points(x$value_now, seq_along(big), pch = 19, col = "#1f4e79", cex = 1.4)
-legend("bottomright", c("Forecast, October 2025", "Official figure"), pch = c(21, 19),
-       col = "#1f4e79", pt.cex = 1.4, inset = 0.02, bty = "n")
-title("What the IMF expected, and what the statistics office reported", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-errors-1.png" alt="Dot chart of growth in 2025 in ten large economies: the IMF's forecast of October 2025 and the official figure since" width="100%" />
