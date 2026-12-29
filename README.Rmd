@@ -69,7 +69,9 @@ Two other packages on CRAN use the same service, and both were updated in Decemb
 - [imfapi](https://CRAN.R-project.org/package=imfapi) by Teal Insights lists databases and their codes, and downloads from any of them
 - [imf.data](https://CRAN.R-project.org/package=imf.data) by Pedro Baltazar does the same. It can also show which codes a country has, and give you the IMF's reply untouched
 
-Both are good for exploring. `readimf` can download from any database too, and adds functions for three things: forecasts that are marked as such, past editions by date, and twelve series by their old codes. The older [imfr](https://CRAN.R-project.org/package=imfr) left CRAN in 2022.
+Both are good for exploring. The older [imfr](https://CRAN.R-project.org/package=imfr) left CRAN in 2022.
+
+We built `readimf` for the IMF's forecasts. It marks which years are forecasts, finds past editions by date, and has twelve common series under their old codes. It can also download from any other IMF database.
 
 ## Installation
 
