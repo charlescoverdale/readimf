@@ -23,8 +23,8 @@ default) returns all of them. \code{imf_codelist("CL_WEO_INDICATOR", agency = "I
 
 \item{start, end}{First and last year to keep.}
 
-\item{vintage}{\code{"latest"} (the default) for the present edition, or an earlier
-one as year and month, such as \code{"2025-10"}.}
+\item{vintage}{\code{"latest"} (the default) for the present edition, or an edition by its
+year and month, such as \code{"2025-10"}.}
 }
 \value{
 A data frame of class \code{imf_tbl} with columns \code{country}, \code{indicator},
@@ -56,9 +56,12 @@ Values are in single units: GDP is in dollars, not the billions of the published
 tables, and population in persons. For growth and other rates, 1.2 means 1.2 per cent.
 }
 
-\section{Past editions}{
+\section{Editions}{
 
-The IMF's service keeps few of them: in December 2026 it had those of October 2025
+The printed result says which edition it is, and so does \code{attr(x, "imf_vintage")}. It
+comes from the date of publication in the IMF's reply.
+
+The IMF's service keeps few past editions: in December 2026 it had those of October 2025
 and April 2026. \code{imf_search("^WEO")} lists them. Save a copy of an edition if you
 may want to compare later.
 }

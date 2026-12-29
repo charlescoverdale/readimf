@@ -24,5 +24,18 @@ test_that("an edition the IMF does not have is an error that lists the others", 
   local_session()
   local_imf(flows(c("WEO", "WEO_2026_APR_VINTAGE", "WEO_2025_OCT_VINTAGE", "CPI_2026_MAY_VINTAGE")))
   expect_equal(.imf_weo_flow("2025-10"), "WEO_2025_OCT_VINTAGE")
-  expect_error(imf_weo("LP", vintage = "2020-04"), "2025-10.*2026-04", class = "readimf_no_data")
+  weo <- strsplit(fixture("weo.csv"), "\n")[[1]]
+  dated <- paste(paste0(weo, c(",PUBLICATION_DATE", rep(",2026-10-13T02:00:00Z", length(weo) - 1))), collapse = "\n")
+  local_imf(list("data/" = dated, "structure/" = flows(c("WEO", "WEO_2026_APR_VINTAGE", "WEO_2025_OCT_VINTAGE"))))
+  expect_error(imf_weo("NGDP_RPCH", vintage = "2020-04"), "2025-10.*2026-04.*latest.*2026-10", class = "readimf_no_data")
+  # The present edition by its date
+  x <- imf_weo("NGDP_RPCH")
+  expect_equal(attr(x, "imf_vintage"), "2026-10")
+  expect_equal(attr(imf_weo("NGDP_RPCH", vintage = "2026-10"), "imf_vintage"), "2026-10")
+  out <- cli::ansi_strip(cli::cli_fmt(utils::capture.output(print(x))))
+  expect_match(paste(out, collapse = " "), "vintage 2026-10")
+  # Without a date in the reply, "latest" is all there is to say
+  local_imf(list("data/" = fixture("weo.csv"), "structure/" = flows(c("WEO", "WEO_2026_APR_VINTAGE"))))
+  expect_equal(attr(imf_weo("NGDP_RPCH"), "imf_vintage"), "latest")
+  expect_error(imf_weo("NGDP_RPCH", vintage = "2026-10"), "and \"2026-04\", and \"latest\"\\.", class = "readimf_no_data")
 })

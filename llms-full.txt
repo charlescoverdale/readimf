@@ -120,7 +120,7 @@ imf_data(
 
 **Returns**
 
-A data frame of class `imf_tbl`, with a column for each dimension, then `period` and `value`, and `reference_period` for an index. `period` is a whole number for annual data, and otherwise text such as `"2024-Q1"` or `"2024-M01"`.
+A data frame of class `imf_tbl`, with a column for each dimension, then `period` and `value`, and the columns in the section on units. `period` is a whole number for annual data, and otherwise text such as `"2024-Q1"` or `"2024-M01"`.
 
 **Example**
 
@@ -284,7 +284,7 @@ imf_weo(
 - `indicator`: Codes of indicators, for example `"NGDP_RPCH"` (growth in real GDP), `"NGDPD"` (GDP in US dollars) or `"PCPIPCH"` (inflation). `NULL` (the default) returns all of them. `imf_codelist("CL_WEO_INDICATOR", agency = "IMF.RES")` lists them.
 - `country`: Country codes of three letters, for example `c("GBR", "USA")`. `NULL` (the default) returns every economy, and groups such as the world (`"G001"`).
 - `start, end`: First and last year to keep.
-- `vintage`: `"latest"` (the default) for the present edition, or an earlier one as year and month, such as `"2025-10"`.
+- `vintage`: `"latest"` (the default) for the present edition, or an edition by its year and month, such as `"2025-10"`.
 
 **Returns**
 

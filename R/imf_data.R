@@ -4,9 +4,21 @@
 #' [imf_search()] finds the database, [imf_dimensions()] shows what goes in its key,
 #' and [imf_codelist()] gives the codes.
 #'
-#' Values are in single units (dollars or persons, not millions), whatever scale
-#' the IMF displays them in. The `reference_period` column is there for an index,
-#' because its base year can differ between countries.
+#' @section Units:
+#' `value` is what the IMF sends. In most databases that is single units (dollars or
+#' persons, not millions), whatever scale the IMF's website displays. In a few it is not,
+#' and the reply does not always say so: the GDP of the United States in 2019 is 21433 in
+#' `ICSD` (Investment and Capital Stock), which is in billions, and the green bonds in
+#' `ESG_FINANCE` are in billions too. So check the size of a figure in a database that is
+#' new to you.
+#'
+#' Three columns are there only if the IMF's reply has them:
+#'
+#' * `unit`, such as `"USD"`, `"XDC"` (the country's own currency) or `"PT"` (per cent);
+#' * `unit_mult`, where the figures are not in single units. If it is 6, `value` is in
+#'   millions;
+#' * `reference_period`, for an index, because its base year can differ between
+#'   countries.
 #'
 #' `value` is `NA` where the IMF lists a period and gives no figure.
 #'
@@ -25,7 +37,7 @@
 #' @param version Version of the data flow. `"+"` (the default) is the latest.
 #' @param start,end First and last year to keep.
 #' @return A data frame of class `imf_tbl`, with a column for each dimension, then
-#'   `period` and `value`, and `reference_period` for an index. `period` is a whole
+#'   `period` and `value`, and the columns in the section on units. `period` is a whole
 #'   number for annual data, and otherwise text such as `"2024-Q1"` or `"2024-M01"`.
 #' @examples
 #' \donttest{

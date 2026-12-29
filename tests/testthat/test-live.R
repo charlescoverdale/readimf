@@ -17,6 +17,9 @@ test_that("imf_weo(): GDP is in dollars, and forecasts are marked", {
   expect_false(anyNA(uk$forecast))
   expect_gte(max(uk$period[!uk$forecast]), this_year - 2L)
   expect_lte(max(uk$period[!uk$forecast]), this_year)
+  edition <- attr(x, "imf_vintage")
+  expect_match(edition, "^20[0-9]{2}-(0[1-9]|1[0-2])$")
+  expect_equal(attr(imf_weo("NGDPD", "GBR", vintage = edition), "imf_vintage"), edition)
   # Every past edition the IMF lists can be read, and has the marker.
   ids <- imf_search("^WEO_[0-9]{4}_[A-Z]{3}_VINTAGE")$id
   expect_gt(length(ids), 0L)

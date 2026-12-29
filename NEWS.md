@@ -1,5 +1,15 @@
 # readimf (development version)
 
+## Which edition, and which unit
+
+* `imf_weo()` says which edition of the World Economic Outlook you have, such as 2026-10,
+  from the date in the IMF's reply. It used to say only `"latest"`, which means something
+  else every April and October. `vintage = "2026-10"` also works for the present edition.
+* `imf_data()` keeps the IMF's unit, in the column `unit`, and says when figures are in
+  millions, in the column `unit_mult`. The help said that values are always in single
+  units. That is so in the main databases, but `ICSD`, `ESG_FINANCE` and
+  `AI_HUB_AI_INVESTMENT` are in billions or millions.
+
 ## Cut to eight functions
 
 The package had 14 functions. Five of them did what one line of `imf_data()` or
@@ -59,8 +69,7 @@ Results from version 0.1.1 that use any of these should be run again.
   `readimf_offline_error`. A web page or an empty file in place of data is an error.
 * A long wait asked for by the IMF is reported, not slept through. Requests are spaced
   out to about one a second.
-* The help says what it left out: values are in single units, not in the scale the IMF
-  displays; the IMF's UK inflation is CPIH; and some old series are out of date.
+* The help says what it left out: the IMF's UK inflation is CPIH; and some old series are out of date.
 * Needs httr2 1.2.2 or later.
 
 ## If you used a removed function

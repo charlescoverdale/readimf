@@ -37,7 +37,7 @@ Codes must be in the IMF's own case, which is nearly always capitals.}
 }
 \value{
 A data frame of class \code{imf_tbl}, with a column for each dimension, then
-\code{period} and \code{value}, and \code{reference_period} for an index. \code{period} is a whole
+\code{period} and \code{value}, and the columns in the section on units. \code{period} is a whole
 number for annual data, and otherwise text such as \code{"2024-Q1"} or \code{"2024-M01"}.
 }
 \description{
@@ -45,13 +45,27 @@ Give the id of a database ("data flow") and a key that says which series you wan
 \code{\link[=imf_search]{imf_search()}} finds the database, \code{\link[=imf_dimensions]{imf_dimensions()}} shows what goes in its key,
 and \code{\link[=imf_codelist]{imf_codelist()}} gives the codes.
 }
-\details{
-Values are in single units (dollars or persons, not millions), whatever scale
-the IMF displays them in. The \code{reference_period} column is there for an index,
-because its base year can differ between countries.
+\section{Units}{
+
+\code{value} is what the IMF sends. In most databases that is single units (dollars or
+persons, not millions), whatever scale the IMF's website displays. In a few it is not,
+and the reply does not always say so: the GDP of the United States in 2019 is 21433 in
+\code{ICSD} (Investment and Capital Stock), which is in billions, and the green bonds in
+\code{ESG_FINANCE} are in billions too. So check the size of a figure in a database that is
+new to you.
+
+Three columns are there only if the IMF's reply has them:
+\itemize{
+\item \code{unit}, such as \code{"USD"}, \code{"XDC"} (the country's own currency) or \code{"PT"} (per cent);
+\item \code{unit_mult}, where the figures are not in single units. If it is 6, \code{value} is in
+millions;
+\item \code{reference_period}, for an index, because its base year can differ between
+countries.
+}
 
 \code{value} is \code{NA} where the IMF lists a period and gives no figure.
 }
+
 \examples{
 \donttest{
 try({

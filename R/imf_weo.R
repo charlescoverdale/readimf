@@ -20,8 +20,11 @@
 #' Values are in single units: GDP is in dollars, not the billions of the published
 #' tables, and population in persons. For growth and other rates, 1.2 means 1.2 per cent.
 #'
-#' @section Past editions:
-#' The IMF's service keeps few of them: in December 2026 it had those of October 2025
+#' @section Editions:
+#' The printed result says which edition it is, and so does `attr(x, "imf_vintage")`. It
+#' comes from the date of publication in the IMF's reply.
+#'
+#' The IMF's service keeps few past editions: in December 2026 it had those of October 2025
 #' and April 2026. `imf_search("^WEO")` lists them. Save a copy of an edition if you
 #' may want to compare later.
 #'
@@ -33,8 +36,8 @@
 #'   `NULL` (the default) returns every economy, and groups such as the world
 #'   (`"G001"`).
 #' @param start,end First and last year to keep.
-#' @param vintage `"latest"` (the default) for the present edition, or an earlier
-#'   one as year and month, such as `"2025-10"`.
+#' @param vintage `"latest"` (the default) for the present edition, or an edition by its
+#'   year and month, such as `"2025-10"`.
 #' @return A data frame of class `imf_tbl` with columns `country`, `indicator`,
 #'   `freq` (always `"A"`), `period` (the year), `value` and `forecast`.
 #' @examples
@@ -57,8 +60,9 @@ imf_weo <- function(indicator = NULL, country = NULL,
   # key names several series in full, so ask for every frequency. There is only "A".
   out <- .imf_series("IMF.RES", flow, .imf_key(country, indicator, "*"), years, what,
                      hint = "{.code imf_codelist(\"CL_WEO_INDICATOR\", agency = \"IMF.RES\")} lists the indicators.",
-                     query = "?attributes=LATEST_ACTUAL_ANNUAL_DATA",
-                     vintage = if (is.null(vintage)) "latest" else vintage)
+                     query = "?attributes=LATEST_ACTUAL_ANNUAL_DATA,PUBLICATION_DATE",
+                     vintage = if (flow == "WEO") "latest" else vintage)
+  if (flow == "WEO") .imf_check_edition(vintage, attr(out, "imf_vintage"))
   if (!all(out$freq == "A")) .imf_unreadable(what)
   .imf_warn_missing(country, out$country, "country")
   .imf_warn_missing(indicator, out$indicator, "indicator")
@@ -94,12 +98,18 @@ imf_weo <- function(indicator = NULL, country = NULL,
   ids <- imf_dataflows()$id
   ids <- ids[grepl("^WEO_[0-9]{4}_[A-Z]{3}_VINTAGE$", ids)]
   have <- sprintf("%s-%02d", substr(ids, 5L, 8L), match(substr(ids, 10L, 12L), toupper(month.abb)))
-  if (!vintage %in% have) {
-    cli::cli_abort(c(
-      "The IMF's service does not have the {vintage} World Economic Outlook.",
-      i = "It has {.val {sort(have)}}, and {.val latest} for the present edition.",
-      i = "Older editions are files on the IMF's website."
-    ), class = "readimf_no_data", call = NULL)
-  }
-  ids[match(vintage, have)]
+  # The present edition is not in the list under its date. Its reply gives the date.
+  if (vintage %in% have) ids[match(vintage, have)] else "WEO"
+}
+
+# Is the present edition the one that was asked for?
+.imf_check_edition <- function(vintage, edition) {
+  if (is.null(vintage) || vintage %in% c("latest", edition)) return(invisible())
+  past <- grep("^WEO_[0-9]{4}_[A-Z]{3}_VINTAGE$", imf_dataflows()$id, value = TRUE)
+  past <- sprintf("%s-%02d", substr(past, 5L, 8L), match(substr(past, 10L, 12L), toupper(month.abb)))
+  cli::cli_abort(c(
+    "The IMF's service does not have the {vintage} World Economic Outlook.",
+    i = "It has {.val {sort(past)}}, and {.val latest}{if (edition != 'latest') paste0(', which is ', edition)}.",
+    i = "Older editions are files on the IMF's website."
+  ), class = "readimf_no_data", call = NULL)
 }

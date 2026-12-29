@@ -136,6 +136,15 @@ IMF_ISSUES  <- "https://github.com/charlescoverdale/readimf/issues"
   reference <- df[["REFERENCE_PERIOD"]]
   if (is.null(reference)) reference <- rep(NA_character_, nrow(df))
   if (if (is.null(base)) !all(is.na(reference)) else base) out$reference_period <- reference
+  # Only imf_data() leaves `base` open. The other functions have known units. SCALE is
+  # left out: it is how the IMF displays a figure, not what the figure is in.
+  if (is.null(base)) {
+    unit <- setdiff(c("UNIT", "UNIT_MEASURE"), dims)
+    unit <- Find(function(u) !all(is.na(df[[u]])), intersect(unit, nms))
+    if (length(unit) && !"unit" %in% names(out)) out$unit <- df[[unit]]
+    power <- suppressWarnings(as.numeric(df[["UNIT_MULT"]]))
+    if (!"UNIT_MULT" %in% dims && any(power %in% setdiff(power, c(0, NA)))) out$unit_mult <- power
+  }
   if ("LATEST_ACTUAL_ANNUAL_DATA" %in% nms) out$latest_actual <- df$LATEST_ACTUAL_ANNUAL_DATA
 
   sort_by <- unname(as.list(out[c(tolower(sub("^FREQUENCY$", "FREQ", dims)), "period")]))
@@ -157,6 +166,9 @@ IMF_ISSUES  <- "https://github.com/charlescoverdale/readimf/issues"
   }
   out <- out[keep, , drop = FALSE]
   rownames(out) <- NULL
+  # The edition of the World Economic Outlook, from its date of publication
+  edition <- grep("^[0-9]{4}-[0-9]{2}-", raw[["PUBLICATION_DATE"]], value = TRUE)
+  if (identical(vintage, "latest") && length(edition) > 0L) vintage <- substr(max(edition), 1L, 7L)
   .new_imf_tbl(out, dataflow = flow, agency = agency, source = attr(raw, "imf_url"), vintage = vintage)
 }
 

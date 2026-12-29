@@ -254,8 +254,9 @@ imf_data("BOP", list(COUNTRY = c("DEU", "GBR"), INDICATOR = "CAB", UNIT = "USD",
 #> 4     GBR   2025 -121141614017
 ```
 
-Values are in dollars, not billions: `readimf` always gives single
-units.
+Values are in dollars, not billions, as in most of the IMF’s databases.
+A few are in billions and the IMF’s reply does not always say so, so
+check the size of a figure in a database that is new to you.
 
 ## Functions
 
@@ -286,9 +287,11 @@ units.
   report by fiscal year, such as India. [The
   help](https://github.com/charlescoverdale/readimf/blob/main/man/imf_weo.Rd)
   explains why
-- **Past editions.** The IMF’s service had only October 2025 and April
-  2026 when this page was made. Save each edition if you may want to
-  compare later: `saveRDS(imf_weo(), "weo.rds")`
+- **Editions.** `attr(x, "imf_vintage")` says which edition of the World
+  Economic Outlook you have. The IMF’s service had only two past ones,
+  October 2025 and April 2026, when this page was made. Save each
+  edition if you may want to compare later:
+  `saveRDS(imf_weo(), "weo.rds")`
 - **Price indices** have a different base year in each country, given in
   `reference_period`. Compare inflation, not the index
 - **Old series can stop.** In `imf_ifs()`, interest rates, industrial

@@ -6,7 +6,7 @@ test_that("each function asks for the right series", {
     suppressWarnings(call)
     sub(".*/data/dataflow/", "", seen$urls)
   }
-  marker <- "?attributes=LATEST_ACTUAL_ANNUAL_DATA"
+  marker <- "?attributes=LATEST_ACTUAL_ANNUAL_DATA,PUBLICATION_DATE"
   expect_equal(key(imf_weo("ngdp_rpch", c("gbr", " USA", "GBR")), "weo.csv"),
                paste0("IMF.RES/WEO/+/GBR+USA.NGDP_RPCH.*", marker))
   expect_equal(key(imf_weo(), "weo.csv"), paste0("IMF.RES/WEO/+/*.*.*", marker))
@@ -73,6 +73,23 @@ test_that("codes and values that look like something else are left alone", {
   expect_identical(x$value, 1000)
   local_imf(paste0(head, "dataflow,X,R,T,001,NA,2024,see note\n"))
   expect_identical(imf_data("X", "a", agency = "IMF")$value, "see note")
+})
+
+test_that("units are kept if the IMF sends them, and a multiplier if there is one", {
+  head <- "STRUCTURE[;],STRUCTURE_ID,ACTION,COUNTRY,TIME_PERIOD,OBS_VALUE,SCALE,UNIT,UNIT_MULT\n"
+  ask <- function(rows) {
+    local_imf(paste0(head, rows))
+    imf_data("X", "a", agency = "IMF")
+  }
+  x <- ask("dataflow,X,R,USA,2025,202518,,USD,6\n")
+  expect_equal(x$value, 202518)
+  expect_equal(x[c("unit", "unit_mult")], data.frame(unit = "USD", unit_mult = 6), ignore_attr = TRUE)
+  # SCALE is how the IMF displays a figure. GDP in dollars has SCALE 9.
+  expect_named(ask("dataflow,X,R,USA,2025,3e13,9,,0\n"), c("country", "period", "value"))
+  expect_named(ask("dataflow,X,R,USA,2025,3,0,PT,\n"), c("country", "period", "value", "unit"))
+  # A unit that is part of the key is there already
+  local_imf("STRUCTURE[;],STRUCTURE_ID,ACTION,COUNTRY,UNIT,TIME_PERIOD,OBS_VALUE\ndataflow,X,R,USA,USD,2025,3\n")
+  expect_named(imf_data("X", "a", agency = "IMF"), c("country", "unit", "period", "value"))
 })
 
 test_that("years are kept, and an empty range is an error", {
