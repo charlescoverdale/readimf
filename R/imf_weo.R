@@ -95,21 +95,31 @@ imf_weo <- function(indicator = NULL, country = NULL,
     cli::cli_abort("{.arg vintage} must be {.val latest} or a year and month such as {.val 2025-10}.",
                    call = NULL)
   }
-  ids <- imf_dataflows()$id
-  ids <- ids[grepl("^WEO_[0-9]{4}_[A-Z]{3}_VINTAGE$", ids)]
-  have <- sprintf("%s-%02d", substr(ids, 5L, 8L), match(substr(ids, 10L, 12L), toupper(month.abb)))
+  past <- .imf_past_editions()
+  if (vintage %in% names(past)) return(past[[vintage]])
   # The present edition is not in the list under its date. Its reply gives the date.
-  if (vintage %in% have) ids[match(vintage, have)] else "WEO"
+  # It is newer than every one in the list, so an older date needs no download.
+  if (any(vintage < names(past))) .imf_no_edition(vintage, "latest")
+  "WEO"
+}
+
+# The data flows of the past editions, named by year and month.
+.imf_past_editions <- function() {
+  ids <- grep("^WEO_[0-9]{4}_[A-Z]{3}_VINTAGE$", imf_dataflows()$id, value = TRUE)
+  names(ids) <- sprintf("%s-%02d", substr(ids, 5L, 8L), match(substr(ids, 10L, 12L), toupper(month.abb)))
+  ids
 }
 
 # Is the present edition the one that was asked for?
 .imf_check_edition <- function(vintage, edition) {
   if (is.null(vintage) || vintage %in% c("latest", edition)) return(invisible())
-  past <- grep("^WEO_[0-9]{4}_[A-Z]{3}_VINTAGE$", imf_dataflows()$id, value = TRUE)
-  past <- sprintf("%s-%02d", substr(past, 5L, 8L), match(substr(past, 10L, 12L), toupper(month.abb)))
+  .imf_no_edition(vintage, edition)
+}
+
+.imf_no_edition <- function(vintage, edition) {
   cli::cli_abort(c(
     "The IMF's service does not have the {vintage} World Economic Outlook.",
-    i = "It has {.val {sort(past)}}, and {.val latest}{if (edition != 'latest') paste0(', which is ', edition)}.",
+    i = "It has {.val {sort(names(.imf_past_editions()))}}, and {.val latest}{if (edition != 'latest') paste0(', which is ', edition)}.",
     i = "Older editions are files on the IMF's website."
   ), class = "readimf_no_data", call = NULL)
 }

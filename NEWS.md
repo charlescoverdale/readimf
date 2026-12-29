@@ -60,7 +60,8 @@ Results from version 0.1.1 that use any of these should be run again.
 
 * `imf_data()` with no key failed. It returns the whole database.
 * `imf_weo()` with an edition the IMF does not serve gave an error about access rights.
-  It now lists the editions there are.
+  It now lists the editions there are, and for an old one it does so before it downloads
+  any figures.
 * When the IMF could not be reached, `imf_dataflows()` returned an old list that came
   with the package, and kept it for the session. It is now an error. The list has gone.
 * Every argument is checked before anything is sent, and the message names the argument.
@@ -69,7 +70,8 @@ Results from version 0.1.1 that use any of these should be run again.
   `readimf_offline_error`. A web page or an empty file in place of data is an error.
 * A long wait asked for by the IMF is reported, not slept through. Requests are spaced
   out to about one a second.
-* The help says what it left out: the IMF's UK inflation is CPIH; and some old series are out of date.
+* The help says what it left out: that the IMF's UK inflation is CPIH, and that some old
+  series are out of date.
 * Needs httr2 1.2.2 or later.
 
 ## If you used a removed function

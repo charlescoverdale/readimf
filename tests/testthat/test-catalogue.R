@@ -26,8 +26,15 @@ test_that("an edition the IMF does not have is an error that lists the others", 
   expect_equal(.imf_weo_flow("2025-10"), "WEO_2025_OCT_VINTAGE")
   weo <- strsplit(fixture("weo.csv"), "\n")[[1]]
   dated <- paste(paste0(weo, c(",PUBLICATION_DATE", rep(",2026-10-13T02:00:00Z", length(weo) - 1))), collapse = "\n")
-  local_imf(list("data/" = dated, "structure/" = flows(c("WEO", "WEO_2026_APR_VINTAGE", "WEO_2025_OCT_VINTAGE"))))
-  expect_error(imf_weo("NGDP_RPCH", vintage = "2020-04"), "2025-10.*2026-04.*latest.*2026-10", class = "readimf_no_data")
+  seen <- local_imf(list("data/" = dated, "structure/" = flows(c("WEO", "WEO_2026_APR_VINTAGE", "WEO_2025_OCT_VINTAGE"))))
+  # One older than the newest past edition is refused before any figures are downloaded
+  for (old in c("2020-04", "2026-01")) {
+    expect_error(imf_weo(vintage = old), paste0(old, ".*2025-10.*2026-04.*latest"), class = "readimf_no_data")
+  }
+  expect_false(any(grepl("data/", seen$urls, fixed = TRUE)))
+  # A newer one may be the present edition, and only the reply can tell
+  expect_error(imf_weo("NGDP_RPCH", vintage = "2026-11"), "2025-10.*2026-04.*latest.*2026-10", class = "readimf_no_data")
+  expect_true(any(grepl("data/", seen$urls, fixed = TRUE)))
   # The present edition by its date
   x <- imf_weo("NGDP_RPCH")
   expect_equal(attr(x, "imf_vintage"), "2026-10")
