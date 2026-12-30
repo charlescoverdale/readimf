@@ -18,7 +18,7 @@ IFS_CODES <- as.data.frame(matrix(ncol = 5L, byrow = TRUE, c(
 
   "ENDE_XDC_USD_RATE", "Exchange rate, domestic currency per US dollar, end of period", "ER", "XDC_USD.EOP_RT", "",
 
-  "FPOLM_PA", "Central bank policy rate, per cent per annum", "MFS_IR", "MFS166_RT_PT_A_PT", "",
+  "FPOLM_PA", "Central bank policy rate, end of period, per cent per annum", "MFS_IR", "MFS166_RT_PT_A_PT", "",
 
   "FIMM_PA", "Money market rate, per cent per annum", "MFS_IR", "MMRT_RT_PT_A_PT", "",
 

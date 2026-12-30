@@ -9,6 +9,8 @@
   millions, in the column `unit_mult`. The help said that values are always in single
   units. That is so in the main databases, but `ICSD`, `ESG_FINANCE` and
   `AI_HUB_AI_INVESTMENT` are in billions or millions.
+* The central bank policy rate in `imf_ifs()` is labelled as the rate at the end of the
+  period. A figure for a year is the one for December, not an average.
 
 ## Cut to eight functions
 

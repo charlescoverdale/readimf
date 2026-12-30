@@ -139,8 +139,9 @@ imf_codelist <- function(id, agency = "IMF", version = "+") {
   agency <- .imf_id(agency, "agency", "IMF.STA")
   version <- .imf_id(version, "version", "+")
   what <- paste0("list of codes ", id, " from ", agency)
+  own <- if (agency == "IMF.STA") "IMF.RES" else "IMF.STA"
   x <- .imf_get_json(sprintf("codelist/%s/%s/%s", agency, id, version), "codelists", what,
-                     hint = "Lists belong to one department: try {.code agency = \"IMF.STA\"}, or see {.help imf_codelist}.")
+                     hint = paste0("Lists belong to one department: try {.code agency = \"", own, "\"}, or see {.help imf_codelist}."))
   codes <- x[[1L]]$codes
   if (length(codes) == 0L) .imf_unreadable(what)
   data.frame(code = .imf_field(codes, "id"), label = .imf_field(codes, "name"))
