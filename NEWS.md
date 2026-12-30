@@ -1,5 +1,11 @@
 # readimf (development version)
 
+## The policy rate is not always for the end of the month
+
+The help of `imf_ifs()` called `FPOLM_PA` the central bank policy rate at the end of the
+period. The IMF does not say so, and for Israel and the United States in 2001 it is an
+average over the month. The help now says what was found.
+
 ## Which edition, and which unit
 
 * `imf_weo()` says which edition of the World Economic Outlook you have, such as 2026-10,

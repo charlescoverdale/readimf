@@ -35,7 +35,7 @@ old codes and downloads the series from where it is now.
    \code{PCPIPCH} \tab The same series. The code is from the World Economic Outlook \tab \code{CPI} \tab \code{CPI._T.YOY_PCH_PA_PT} \tab  \cr
    \code{ENDA_XDC_USD_RATE} \tab Exchange rate, domestic currency per US dollar, average \tab \code{ER} \tab \code{XDC_USD.PA_RT} \tab  \cr
    \code{ENDE_XDC_USD_RATE} \tab Exchange rate, domestic currency per US dollar, end of period \tab \code{ER} \tab \code{XDC_USD.EOP_RT} \tab  \cr
-   \code{FPOLM_PA} \tab Central bank policy rate, end of period, per cent per annum \tab \code{MFS_IR} \tab \code{MFS166_RT_PT_A_PT} \tab  \cr
+   \code{FPOLM_PA} \tab Central bank policy rate, per cent per annum \tab \code{MFS_IR} \tab \code{MFS166_RT_PT_A_PT} \tab  \cr
    \code{FIMM_PA} \tab Money market rate, per cent per annum \tab \code{MFS_IR} \tab \code{MMRT_RT_PT_A_PT} \tab  \cr
    \code{FIDR_PA} \tab Deposit rate, per cent per annum \tab \code{MFS_IR} \tab \code{MFS135_RT_PT_A_PT} \tab  \cr
    \code{FILR_PA} \tab Lending rate, per cent per annum \tab \code{MFS_IR} \tab \code{MFS162_RT_PT_A_PT} \tab  \cr
@@ -64,6 +64,10 @@ and unemployment. In December 2026 the United Kingdom had no interest rates, its
 industrial production stopped at November 2023, and its monthly unemployment at
 September 2020 (the quarterly and annual figures go on). Look at the last period
 before you use one.
+\item The IMF does not say which day of the month \code{FPOLM_PA} is for. In December 2026 it was
+the rate at the end of the month for Australia, Brazil, Canada, Mexico, New Zealand
+and South Africa. For Israel it was an average over the month, and so was January 2001
+for the United States: 6.02, when the month ended at 5.50.
 \item You get a warning with the name of a country that has no data, and an error if none
 has.
 \item \code{value} is \code{NA} where the IMF lists a period and gives no figure.
